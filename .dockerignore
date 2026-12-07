@@ -1,9 +1,0 @@
-.git
-.github
-node_modules
-build
-coverage
-*.log
-docs/demo.png
-tests/fixtures/*/.godot
-tests/fixtures/*/build

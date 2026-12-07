@@ -5,7 +5,6 @@
 [![node](https://img.shields.io/badge/node-%3E%3D18-3c873a?style=flat-square)](https://nodejs.org)
 [![godot](https://img.shields.io/badge/godot-4.x-478cbf?style=flat-square)](https://godotengine.org)
 [![tests](https://img.shields.io/badge/tests-41%20passing-brightgreen?style=flat-square)](tests)
-[![godot-dev-mcp MCP server](https://glama.ai/mcp/servers/c000nstantin420-rgb/godot-dev-mcp/badges/score.svg)](https://glama.ai/mcp/servers/c000nstantin420-rgb/godot-dev-mcp)
 
 ![what an agent does with a running game](docs/demo.png)
 
@@ -91,9 +90,6 @@ node build/src/index.js
 > (`EALLOWGIT`). npm 11 and older accept the same command without the flag.
 
 Requirements: Node >= 18, Godot 4.x (`godot` on `PATH`, or set `GODOT_PATH`).
-
-Listed on Glama — you can inspect the tool surface and try it in the browser
-before installing: [glama.ai/mcp/servers/c000nstantin420-rgb/godot-dev-mcp](https://glama.ai/mcp/servers/c000nstantin420-rgb/godot-dev-mcp).
 
 > The package is not on the npm registry yet, so the snippets below install from
 > GitHub. Once it is published, `npm i -g godot-dev-mcp` replaces the first line
@@ -215,26 +211,6 @@ The inherited editor toolset (`launch_editor`, `run_project`, `get_debug_output`
 Full reference with arguments: [`docs/TOOLS.md`](docs/TOOLS.md).
 
 ---
-
-## Docker
-
-There is a `Dockerfile` in the repo root. It builds the TypeScript server and runs it on stdio:
-
-```bash
-docker build -t godot-dev-mcp .
-docker run -i --rm godot-dev-mcp
-```
-
-The image starts, answers `initialize` and lists all 34 tools **without a Godot
-install** — the engine is only spawned by the tools that drive the editor or a
-running game, and those report a missing engine when called. To use them inside
-the container, mount the project and point at an engine binary:
-
-```bash
-docker run -i --rm -v ~/my-game:/project -e GODOT_PATH=/usr/local/bin/godot godot-dev-mcp
-```
-
-This is also the image the Glama listing builds and starts.
 
 ## How the bridge works
 
