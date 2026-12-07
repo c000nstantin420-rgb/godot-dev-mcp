@@ -6,6 +6,8 @@
 [![godot](https://img.shields.io/badge/godot-4.x-478cbf?style=flat-square)](https://godotengine.org)
 [![tests](https://img.shields.io/badge/tests-41%20passing-brightgreen?style=flat-square)](tests)
 
+![what an agent does with a running game](docs/demo.png)
+
 **A Godot 4 MCP server that keeps a live handle on the running game.** Not just
 the editor: screenshot the real framebuffer, run GDScript inside the game,
 raycast the physics space, inject input, read the profiler, group engine errors —

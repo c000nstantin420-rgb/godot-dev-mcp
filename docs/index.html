@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>godot-dev-mcp — MCP server for Godot 4 with a live runtime bridge</title>
+<meta name="description" content="An MCP server for Godot 4 that talks to the running game: screenshots of the real framebuffer, GDScript eval, physics raycasts, input injection, profiler and grouped engine errors. 34 tools for Claude Code, Cursor, Cline and Zed.">
+<meta name="keywords" content="godot mcp, godot mcp server, godot 4 mcp, mcp server, model context protocol, gdscript, claude code godot, cursor godot, godot debugging, godot screenshot automation">
+<link rel="canonical" href="https://c000nstantin420-rgb.github.io/godot-dev-mcp/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="godot-dev-mcp — MCP server for Godot 4 with a live runtime bridge">
+<meta property="og:description" content="34 tools that let an AI agent look at the running game: framebuffer screenshots, GDScript eval, physics probes, input, profiler, grouped errors.">
+<meta property="og:image" content="https://c000nstantin420-rgb.github.io/godot-dev-mcp/demo.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root { --bg:#0d0d10; --panel:#15151a; --line:#26262f; --text:#e8e8ee; --dim:#9a9aa6; --blue:#6fb4ff; --green:#7ed08a; --red:#ff7b72; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  main { max-width:920px; margin:0 auto; padding:56px 22px 80px; }
+  h1 { font-size:34px; line-height:1.2; margin:0 0 10px; letter-spacing:-0.5px; }
+  h1 code { font-size:30px; }
+  h2 { font-size:21px; margin:44px 0 12px; }
+  p { color:#c9c9d4; }
+  .lede { font-size:18px; color:#d8d8e2; }
+  code, pre { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+  code { background:#1d1d24; padding:2px 6px; border-radius:5px; font-size:14px; color:#dfe3ee; }
+  pre { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px 18px; overflow:auto; font-size:13.5px; color:#cfd6e4; }
+  pre code { background:none; padding:0; }
+  a { color:var(--blue); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  img { max-width:100%; border-radius:10px; border:1px solid var(--line); display:block; margin:22px 0 8px; }
+  ul { color:#c9c9d4; padding-left:22px; }
+  li { margin:6px 0; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; margin:26px 0 6px; }
+  .btn { border:1px solid #2c2c37; background:#17171d; padding:10px 16px; border-radius:9px; color:#e8e8ee; font-weight:600; }
+  .btn.primary { background:#1f2b3d; border-color:#2f4a6b; color:#cfe4ff; }
+  .muted { color:var(--dim); font-size:14px; }
+  footer { border-top:1px solid var(--line); margin-top:52px; padding-top:18px; color:var(--dim); font-size:14px; }
+  table { border-collapse:collapse; width:100%; font-size:14.5px; }
+  td { border-bottom:1px solid var(--line); padding:8px 6px; vertical-align:top; }
+  td:first-child { white-space:nowrap; color:#cfe4ff; font-family:ui-monospace,Menlo,monospace; }
+</style>
+</head>
+<body>
+<main>
+  <h1><code>godot-dev-mcp</code></h1>
+  <p class="lede">An MCP server for <strong>Godot 4</strong> that keeps a live handle on the
+  <em>running game</em>: screenshot the real framebuffer, run GDScript inside the game,
+  raycast the physics space, inject input, read the profiler, group engine errors — then
+  edit and repeat without restarting anything.</p>
+
+  <div class="row">
+    <a class="btn primary" href="https://github.com/c000nstantin420-rgb/godot-dev-mcp">Source on GitHub</a>
+    <a class="btn" href="https://github.com/c000nstantin420-rgb/godot-dev-mcp/blob/main/docs/TOOLS.md">All 34 tools</a>
+    <a class="btn" href="https://github.com/c000nstantin420-rgb/godot-dev-mcp/releases">Releases</a>
+  </div>
+
+  <img src="demo.png" alt="An agent session: start the game, read a polygon triangulation error from player.gd:171, screenshot the framebuffer, evaluate GDScript, stop.">
+
+  <h2>Why an editor-only MCP is not enough</h2>
+  <p>Edit → run → guess is a blind loop. The expensive questions are always about the
+  process that is actually drawing: why did the bullet miss, why is the effect invisible
+  while the state says it exists, why did the shader fall back, why does it feel slow,
+  did the touch event arrive. This server answers those against the live process.</p>
+
+  <h2>Install</h2>
+  <pre><code>npx -y github:c000nstantin420-rgb/godot-dev-mcp</code></pre>
+  <p class="muted">Node 18+, Godot 4.x on <code>PATH</code> or via <code>GODOT_PATH</code>. Not on npm yet — the git URL builds itself on install.</p>
+
+  <h2>Claude Code</h2>
+  <pre><code>claude mcp add godot-dev-mcp -- npx -y github:c000nstantin420-rgb/godot-dev-mcp</code></pre>
+
+  <h2>Claude Desktop, Cursor, Cline</h2>
+  <pre><code>{
+  "mcpServers": {
+    "godot-dev-mcp": {
+      "command": "npx",
+      "args": ["-y", "github:c000nstantin420-rgb/godot-dev-mcp"],
+      "env": { "GODOT_PATH": "/path/to/godot" }
+    }
+  }
+}</code></pre>
+
+  <h2>Zed</h2>
+  <pre><code>{
+  "context_servers": {
+    "godot-dev-mcp": {
+      "command": { "path": "npx", "args": ["-y", "github:c000nstantin420-rgb/godot-dev-mcp"] }
+    }
+  }
+}</code></pre>
+
+  <h2>What you get</h2>
+  <table>
+    <tr><td>godot_screenshot</td><td>Real framebuffer PNG, region crop and nearest-neighbour upscale — no black images on headless hosts, the GL failure is reported instead.</td></tr>
+    <tr><td>godot_eval</td><td>GDScript inside the running scene with <code>scene</code>, <code>tree</code> and <code>bridge</code> in scope.</td></tr>
+    <tr><td>godot_errors</td><td>SCRIPT/SHADER/ERROR lines grouped with locations and per-run counts.</td></tr>
+    <tr><td>godot_physics_raycast</td><td>First hit in the live 2D physics space, so "why did my bullet miss" is a measurement.</td></tr>
+    <tr><td>godot_profiler</td><td>fps, frame times, nodes, objects, draw calls, video memory.</td></tr>
+    <tr><td>godot_export_web</td><td>Web export, artefact check, <code>.pck</code> sha256 — and a warning when the dev bridge would ship inside it.</td></tr>
+  </table>
+  <p class="muted">Plus 14 editor/project tools vendored from Coding-Solo/godot-mcp (MIT) and 13 more runtime tools.</p>
+
+  <h2>FAQ</h2>
+  <p><strong>Does it work while the editor is open?</strong> Yes — the bridge lives in the game
+  process, the editor tools shell out to the binary.</p>
+  <p><strong>Screenshot is black or missing?</strong> That run is headless; headless has no
+  framebuffer, so the tool says so instead of returning a black PNG. Use a rendering session
+  or let <code>softwareRender: "auto"</code> fall back to Mesa llvmpipe.</p>
+  <p><strong>Safe to ship?</strong> No. <code>godot_eval</code> is remote code execution by
+  design, bound to 127.0.0.1. Run <code>godot_uninstall_bridge</code> before exporting.</p>
+  <p><strong>Godot versions?</strong> 4.0+; developed against 4.7.2 on Linux aarch64.</p>
+
+  <footer>
+    MIT · <a href="https://github.com/c000nstantin420-rgb/godot-dev-mcp">github.com/c000nstantin420-rgb/godot-dev-mcp</a>
+  </footer>
+</main>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "godot-dev-mcp",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Linux, macOS, Windows",
+  "description": "MCP server for Godot 4 with a live runtime bridge: framebuffer screenshots, GDScript eval, physics probes, input injection, profiler and grouped engine errors.",
+  "url": "https://c000nstantin420-rgb.github.io/godot-dev-mcp/",
+  "codeRepository": "https://github.com/c000nstantin420-rgb/godot-dev-mcp",
+  "license": "https://github.com/c000nstantin420-rgb/godot-dev-mcp/blob/main/LICENSE",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
+</body>
+</html>
