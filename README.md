@@ -66,13 +66,19 @@ landed — the frame and the state come from the same process.
 
 ## Install
 
-**As a git dependency (no npm account needed, builds itself on install):**
+**Global install from GitHub** (builds itself, gives you a `godot-dev-mcp` command):
 
 ```bash
-npx -y github:c000nstantin420-rgb/godot-dev-mcp
+npm install -g --allow-git=all github:c000nstantin420-rgb/godot-dev-mcp
 ```
 
-**From a clone:**
+**Or run it without installing:**
+
+```bash
+npx -y --allow-git=all github:c000nstantin420-rgb/godot-dev-mcp
+```
+
+**Or from a clone:**
 
 ```bash
 git clone https://github.com/c000nstantin420-rgb/godot-dev-mcp.git
@@ -81,13 +87,17 @@ npm install          # runs the build via `prepare`
 node build/src/index.js
 ```
 
+> `--allow-git=all` is needed on npm 12+, which disables git sources by default
+> (`EALLOWGIT`). npm 11 and older accept the same command without the flag.
+
 Requirements: Node >= 18, Godot 4.x (`godot` on `PATH`, or set `GODOT_PATH`).
 
 Listed on Glama — you can inspect the tool surface and try it in the browser
 before installing: [glama.ai/mcp/servers/c000nstantin420-rgb/godot-dev-mcp](https://glama.ai/mcp/servers/c000nstantin420-rgb/godot-dev-mcp).
 
-> The package is not on the npm registry yet. Every snippet below works with the
-> git URL; swap it for `godot-dev-mcp` on the day it is published.
+> The package is not on the npm registry yet, so the snippets below install from
+> GitHub. Once it is published, `npm i -g godot-dev-mcp` replaces the first line
+> and the rest stays the same.
 
 ---
 
@@ -96,7 +106,11 @@ before installing: [glama.ai/mcp/servers/c000nstantin420-rgb/godot-dev-mcp](http
 **Claude Code (CLI):**
 
 ```bash
-claude mcp add godot-dev-mcp -- npx -y github:c000nstantin420-rgb/godot-dev-mcp
+# after the global install above
+claude mcp add godot-dev-mcp -- godot-dev-mcp
+
+# or straight from GitHub
+claude mcp add godot-dev-mcp -- npx -y --allow-git=all github:c000nstantin420-rgb/godot-dev-mcp
 ```
 
 **Claude Desktop** — `claude_desktop_config.json`
@@ -107,8 +121,7 @@ claude mcp add godot-dev-mcp -- npx -y github:c000nstantin420-rgb/godot-dev-mcp
 {
   "mcpServers": {
     "godot-dev-mcp": {
-      "command": "npx",
-      "args": ["-y", "github:c000nstantin420-rgb/godot-dev-mcp"],
+      "command": "godot-dev-mcp",
       "env": { "GODOT_PATH": "/path/to/godot" }
     }
   }
@@ -124,8 +137,7 @@ same `mcpServers` block as above.
 {
   "mcpServers": {
     "godot-dev-mcp": {
-      "command": "npx",
-      "args": ["-y", "github:c000nstantin420-rgb/godot-dev-mcp"],
+      "command": "godot-dev-mcp",
       "disabled": false,
       "autoApprove": []
     }
@@ -139,14 +151,15 @@ same `mcpServers` block as above.
 {
   "context_servers": {
     "godot-dev-mcp": {
-      "command": { "path": "npx", "args": ["-y", "github:c000nstantin420-rgb/godot-dev-mcp"] }
+      "command": { "path": "godot-dev-mcp", "args": [] }
     }
   }
 }
 ```
 
-For a local clone use `"command": "node"` and
-`"args": ["/abs/path/godot-dev-mcp/build/src/index.js"]`.
+`"command": "godot-dev-mcp"` assumes the global install. Without it use
+`"command": "npx"` with `"args": ["-y", "--allow-git=all", "github:c000nstantin420-rgb/godot-dev-mcp"]`,
+or for a local clone `"command": "node"` and `"args": ["/abs/path/godot-dev-mcp/build/src/index.js"]`.
 
 ---
 

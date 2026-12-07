@@ -64,18 +64,17 @@
   did the touch event arrive. This server answers those against the live process.</p>
 
   <h2>Install</h2>
-  <pre><code>npx -y github:c000nstantin420-rgb/godot-dev-mcp</code></pre>
-  <p class="muted">Node 18+, Godot 4.x on <code>PATH</code> or via <code>GODOT_PATH</code>. Not on npm yet — the git URL builds itself on install.</p>
+  <pre><code>npm install -g --allow-git=all github:c000nstantin420-rgb/godot-dev-mcp</code></pre>
+  <p class="muted">Node 18+, Godot 4.x on <code>PATH</code> or via <code>GODOT_PATH</code>. Not on npm yet — it builds itself on install. <code>--allow-git=all</code> is needed on npm 12+, which disables git sources by default.</p>
 
   <h2>Claude Code</h2>
-  <pre><code>claude mcp add godot-dev-mcp -- npx -y github:c000nstantin420-rgb/godot-dev-mcp</code></pre>
+  <pre><code>claude mcp add godot-dev-mcp -- godot-dev-mcp</code></pre>
 
   <h2>Claude Desktop, Cursor, Cline</h2>
   <pre><code>{
   "mcpServers": {
     "godot-dev-mcp": {
-      "command": "npx",
-      "args": ["-y", "github:c000nstantin420-rgb/godot-dev-mcp"],
+      "command": "godot-dev-mcp",
       "env": { "GODOT_PATH": "/path/to/godot" }
     }
   }
@@ -85,7 +84,7 @@
   <pre><code>{
   "context_servers": {
     "godot-dev-mcp": {
-      "command": { "path": "npx", "args": ["-y", "github:c000nstantin420-rgb/godot-dev-mcp"] }
+      "command": { "path": "godot-dev-mcp", "args": [] }
     }
   }
 }</code></pre>
