@@ -5,6 +5,7 @@
 [![node](https://img.shields.io/badge/node-%3E%3D18-3c873a?style=flat-square)](https://nodejs.org)
 [![godot](https://img.shields.io/badge/godot-4.x-478cbf?style=flat-square)](https://godotengine.org)
 [![tests](https://img.shields.io/badge/tests-41%20passing-brightgreen?style=flat-square)](tests)
+[![godot-dev-mcp MCP server](https://glama.ai/mcp/servers/c000nstantin420-rgb/godot-dev-mcp/badges/score.svg)](https://glama.ai/mcp/servers/c000nstantin420-rgb/godot-dev-mcp)
 
 ![what an agent does with a running game](docs/demo.png)
 
@@ -81,6 +82,9 @@ node build/src/index.js
 ```
 
 Requirements: Node >= 18, Godot 4.x (`godot` on `PATH`, or set `GODOT_PATH`).
+
+Listed on Glama — you can inspect the tool surface and try it in the browser
+before installing: [glama.ai/mcp/servers/c000nstantin420-rgb/godot-dev-mcp](https://glama.ai/mcp/servers/c000nstantin420-rgb/godot-dev-mcp).
 
 > The package is not on the npm registry yet. Every snippet below works with the
 > git URL; swap it for `godot-dev-mcp` on the day it is published.
