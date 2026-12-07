@@ -1,6 +1,14 @@
 ---
 name: godot-mcp-runtime
 description: Use when debugging Godot. Live probe, screenshot, fix.
+version: 1.0.0
+author: Constantin Dallmann
+license: MIT
+platforms: [linux, macos, windows]
+metadata:
+  hermes:
+    tags: [godot, mcp, debugging, gamedev, testing, profiling]
+    related_skills: [godot-web-port-spike]
 ---
 
 # Debugging Godot through a live runtime bridge
@@ -9,9 +17,12 @@ description: Use when debugging Godot. Live probe, screenshot, fix.
 instead of guessing: every claim about the game should come from a probe, a
 screenshot or the profiler, not from reading source and hoping.
 
-Use this skill when working on any Godot 4 project through MCP — porting a game,
-fixing visuals, hunting "why did nothing happen", testing input, measuring
-performance, or verifying a web export.
+## When to Use
+
+Use when working on any Godot 4 project through MCP: porting a game, fixing
+visuals that "should be there" but are not, hunting why a shot or a tap missed,
+testing input or touch, measuring performance regressions, or proving that a web
+export is the build you tested. Skip it for pure refactors with no running game.
 
 ## Setup
 
