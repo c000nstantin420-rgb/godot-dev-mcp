@@ -1,14 +1,28 @@
 {
   "name": "godot-dev-mcp",
-  "version": "0.0.3",
-  "description": "MCP server for Godot 4: editor tools plus a live runtime bridge for screenshots, GDScript eval, physics probes, input injection and profiling.",
+  "version": "0.0.4",
+  "description": "MCP server for Godot 4 with a live runtime bridge: 34 tools for AI agents - screenshots, GDScript eval, physics probes, input injection, profiler and grouped engine errors. Works with Claude Code, Cursor, Cline and Zed.",
   "keywords": [
     "godot",
+    "godot4",
+    "godot-engine",
+    "gdscript",
     "mcp",
+    "mcp-server",
     "model-context-protocol",
-    "gamedev",
     "ai",
-    "debugging"
+    "ai-agent",
+    "ai-agents",
+    "claude",
+    "claude-code",
+    "cursor",
+    "llm",
+    "gamedev",
+    "game-development",
+    "debugging",
+    "automation",
+    "screenshot",
+    "profiler"
   ],
   "license": "MIT",
   "author": "Constantin Dallmann",
@@ -48,6 +62,6 @@
     "typescript": "^5.7.0"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=18"
   }
 }

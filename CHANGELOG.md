@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.0.4 — discoverable
+
+- `godot_export_web` warns when the dev bridge is still installed in the project:
+  Godot packs every `res://` resource, so the bridge script ends up inside the
+  exported `.pck`. The warning names the fix.
+- README rebuilt around how people actually search: exact install snippets for
+  Claude Code, Claude Desktop, Cursor, Cline and Zed, a real session transcript,
+  and an FAQ (headless screenshots, Godot versions, CI).
+- Repo topics, description and npm keywords filled in.
+
 ## 0.0.3 — uninstall actually uninstalls
 
 - `godot_uninstall_bridge` also deletes `addons/godot_dev_bridge` and an

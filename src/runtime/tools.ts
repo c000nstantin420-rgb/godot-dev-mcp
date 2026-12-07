@@ -482,6 +482,15 @@ export class RuntimeTools {
     const binary = await findGodot(args.godotPath);
     const preset = args.preset ?? 'Web';
     const outDir = resolve(args.outDir ?? join(args.projectPath, 'build'));
+    // A dev bridge left in the project ships inside the .pck: Godot packs every
+    // resource under res://. Say so instead of publishing RCE by accident.
+    const warnings: string[] = [];
+    const projectFile = join(args.projectPath, 'project.godot');
+    if (existsSync(projectFile) && readFileSync(projectFile, 'utf8').includes('godot_dev_bridge')) {
+      warnings.push(
+        'the runtime bridge is still installed in this project: its script is inside the exported .pck. Run godot_uninstall_bridge before shipping this build.',
+      );
+    }
     const target = join(outDir, 'index.html');
     const result = await runGodot(
       binary,
@@ -507,6 +516,7 @@ export class RuntimeTools {
       exitCode: result.exitCode,
       durationMs: result.durationMs,
       artifacts,
+      warnings,
       stderr: result.stderr.slice(-4000),
     });
   }
