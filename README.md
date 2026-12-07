@@ -216,6 +216,26 @@ Full reference with arguments: [`docs/TOOLS.md`](docs/TOOLS.md).
 
 ---
 
+## Docker
+
+There is a `Dockerfile` in the repo root. It builds the TypeScript server and runs it on stdio:
+
+```bash
+docker build -t godot-dev-mcp .
+docker run -i --rm godot-dev-mcp
+```
+
+The image starts, answers `initialize` and lists all 34 tools **without a Godot
+install** — the engine is only spawned by the tools that drive the editor or a
+running game, and those report a missing engine when called. To use them inside
+the container, mount the project and point at an engine binary:
+
+```bash
+docker run -i --rm -v ~/my-game:/project -e GODOT_PATH=/usr/local/bin/godot godot-dev-mcp
+```
+
+This is also the image the Glama listing builds and starts.
+
 ## How the bridge works
 
 `godot_install_bridge` drops one autoload into the project:
