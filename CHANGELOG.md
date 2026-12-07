@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.2 — web-safe bridge
+
+- The bridge stays silent in web exports (`OS.has_feature("web")`): browsers have
+  no TCP sockets, so a shipped HTML5 build no longer boots an autoload that can
+  only fail. Development sessions are unaffected.
+
 ## 0.0.1 — first public build
 
 ### Runtime bridge (new)

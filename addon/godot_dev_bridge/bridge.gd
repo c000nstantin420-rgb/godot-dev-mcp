@@ -26,6 +26,10 @@ var _log_cap := 400
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if OS.has_feature("web"):
+		# browsers have no TCP sockets; a shipped web build must stay silent
+		set_process(false)
+		return
 	if OS.get_environment("GODOT_DEV_BRIDGE_DISABLE") != "":
 		# headless tool runs (test scripts, exports) must not hold a port
 		set_process(false)

@@ -18,3 +18,7 @@ window/size/window_height_override=180
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+
+[autoload]
+
+GodotDevBridge="*res://addons/godot_dev_bridge/bridge.gd"

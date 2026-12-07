@@ -75,6 +75,12 @@ export class RuntimeSession {
   }
 
   /** Feed one line into the log ring (also used by tests and log relays). */
+  /** Drop everything buffered so far. Called on every start: a new process, a new log. */
+  resetLog(): void {
+    this.lines = [];
+    this.seq = 0;
+  }
+
   ingest(stream: 'stdout' | 'stderr', text: string): void {
     this.seq += 1;
     this.lines.push({ seq: this.seq, at: Date.now(), stream, text });
@@ -89,6 +95,9 @@ export class RuntimeSession {
     if (!existsSync(join(projectPath, 'project.godot'))) {
       throw new Error(`not a Godot project (no project.godot): ${projectPath}`);
     }
+    // A fresh process means a fresh log: errors from the previous run must not
+    // show up in `godot_errors` for this one (that reads as a live bug).
+    this.resetLog();
     let installedNow = false;
     if (!isBridgeInstalled(projectPath)) {
       installBridge(projectPath);

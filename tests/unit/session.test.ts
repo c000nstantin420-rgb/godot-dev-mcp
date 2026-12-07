@@ -44,3 +44,14 @@ test('stopping an idle session is a no-op', async () => {
   await session.stop();
   assert.equal(session.running, false);
 });
+
+test('a restarted session starts with an empty log', () => {
+  const session = new RuntimeSession();
+  session.ingest('stderr', 'SCRIPT ERROR: Cannot call method on a null instance.');
+  session.ingest('stdout', '   at: _ready (res://main.gd:12)');
+  assert.ok(session.errors().length > 0, 'the error is seen before the reset');
+
+  session.resetLog();
+  assert.deepEqual(session.errors(), [], 'no stale error survives the restart');
+  assert.deepEqual(session.logs(10), []);
+});
