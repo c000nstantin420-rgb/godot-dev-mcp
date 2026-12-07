@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { addAutoload, installBridge, isBridgeInstalled, packagedBridgeDir } from '../../src/runtime/installer.js';
+import { addAutoload, installBridge, isBridgeInstalled, packagedBridgeDir, uninstallBridge } from '../../src/runtime/installer.js';
 
 function tempProject(projectText: string): { dir: string; cleanup: () => void } {
   const dir = mkdtempSync(join(tmpdir(), 'mcp-installer-'));
@@ -66,4 +66,28 @@ test('the packaged addon ships next to the compiled server', () => {
   const source = readFileSync(join(addon, 'bridge.gd'), 'utf8');
   assert.match(source, /GODOT_DEV_BRIDGE_READY/);
   assert.match(source, /GODOT_DEV_BRIDGE_DISABLE/);
+});
+
+test('uninstallBridge removes the autoload, the folder and the empty section', () => {
+  const { dir, cleanup } = tempProject(`${BASE}\n[display]\n\nwindow/size/viewport_width=640\n`);
+  try {
+    installBridge(dir);
+    assert.equal(isBridgeInstalled(dir), true);
+
+    const result = uninstallBridge(dir);
+    assert.deepEqual(result, { removedAutoload: true, removedAddon: true });
+    assert.equal(isBridgeInstalled(dir), false);
+    // the folder is what lands inside an exported .pck
+    assert.equal(existsSync(join(dir, 'addons', 'godot_dev_bridge')), false);
+
+    const text = readFileSync(join(dir, 'project.godot'), 'utf8');
+    assert.doesNotMatch(text, /GodotDevBridge=/);
+    assert.doesNotMatch(text, /\[autoload\]/, 'an empty section is removed, not left behind');
+    assert.match(text, /\[display\]/, 'other sections survive');
+
+    // idempotent: a second call has nothing to remove and does not throw
+    assert.deepEqual(uninstallBridge(dir), { removedAutoload: false, removedAddon: false });
+  } finally {
+    cleanup();
+  }
 });

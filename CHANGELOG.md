@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.0.3 — uninstall actually uninstalls
+
+- `godot_uninstall_bridge` also deletes `addons/godot_dev_bridge` and an
+  `[autoload]` section it leaves empty. It used to strip only the autoload line;
+  because Godot packs every resource under `res://`, the folder then shipped
+  inside the exported `.pck` — found by grepping a real web export.
+- Test for the uninstall path (folder, line, empty section, idempotence).
+
 ## 0.0.2 — web-safe bridge
 
 - The bridge stays silent in web exports (`OS.has_feature("web")`): browsers have

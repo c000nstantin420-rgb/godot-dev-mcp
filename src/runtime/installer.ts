@@ -4,7 +4,7 @@
  * The bridge is a single autoload script; installing it means copying the file
  * and adding one `[autoload]` line, which is idempotent and safe to run twice.
  */
-import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -86,13 +86,46 @@ export function addAutoload(projectText: string): string {
   return lines.join('\n');
 }
 
-export function uninstallBridge(projectPath: string): void {
+export interface UninstallResult {
+  removedAutoload: boolean;
+  removedAddon: boolean;
+}
+
+/**
+ * Remove every trace of the bridge: the autoload line, the addon folder and an
+ * `[autoload]` section that is left empty. The folder matters as much as the
+ * line — an export packs every resource under res://, so a leftover
+ * addons/godot_dev_bridge ends up inside the shipped .pck.
+ */
+export function uninstallBridge(projectPath: string): UninstallResult {
   const projectFile = join(projectPath, 'project.godot');
-  if (!existsSync(projectFile)) return;
-  const text = readFileSync(projectFile, 'utf8');
-  const cleaned = text
-    .split(/\r?\n/)
-    .filter((line) => !line.trim().startsWith('GodotDevBridge='))
-    .join('\n');
-  writeFileSync(projectFile, cleaned);
+  let removedAutoload = false;
+
+  if (existsSync(projectFile)) {
+    const text = readFileSync(projectFile, 'utf8');
+    const kept: string[] = [];
+    let inAutoload = false;
+    for (const line of text.split(/\r?\n/)) {
+      const trimmed = line.trim();
+      if (/^\[[^\]]+\]$/.test(trimmed)) {
+        inAutoload = trimmed === '[autoload]';
+        kept.push(line);
+        continue;
+      }
+      if (inAutoload && trimmed.startsWith('GodotDevBridge=')) {
+        removedAutoload = true;
+        continue;
+      }
+      kept.push(line);
+    }
+    // an [autoload] header with nothing under it is noise; drop it with its blank lines
+    const cleaned = kept.join('\n').replace(/\[autoload\]\n(\s*\n)*(?=\[|$)/, '');
+    if (cleaned !== text) writeFileSync(projectFile, cleaned);
+  }
+
+  const addonDir = join(projectPath, 'addons', 'godot_dev_bridge');
+  const removedAddon = existsSync(addonDir);
+  if (removedAddon) rmSync(addonDir, { recursive: true, force: true });
+
+  return { removedAutoload, removedAddon };
 }

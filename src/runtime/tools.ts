@@ -314,8 +314,8 @@ export class RuntimeTools {
 
   private uninstall(args: any): ToolResult {
     if (!args?.projectPath) return fail('projectPath is required');
-    uninstallBridge(args.projectPath);
-    return ok({ ok: true, projectPath: args.projectPath, installed: isBridgeInstalled(args.projectPath) });
+    const result = uninstallBridge(args.projectPath);
+    return ok({ ok: true, projectPath: args.projectPath, ...result, installed: isBridgeInstalled(args.projectPath) });
   }
 
   private async start(args: any): Promise<ToolResult> {
