@@ -3,6 +3,15 @@
 Everything here was hit while building and testing the bridge. The error text is
 quoted so it can be grepped.
 
+## Reading the error log
+
+**A repeated error is a per-frame error, and a per-frame error means the thing
+never draws.** `count: 75` on one message is one frame's worth of failures, not
+75 bugs: `draw_colored_polygon` rejecting a polygon every frame draws *nothing*,
+so the symptom is a missing body part, not a crash and not a wrong number in the
+state. Check `godot_errors` right after the first rendered frame — before
+"fixing" any state — and read the count as duration.
+
 ## Rendering
 
 **`headless run has no framebuffer`** — the bridge answers this when
