@@ -1,0 +1,53 @@
+{
+  "name": "godot-dev-mcp",
+  "version": "0.0.1",
+  "description": "MCP server for Godot 4: editor tools plus a live runtime bridge for screenshots, GDScript eval, physics probes, input injection and profiling.",
+  "keywords": [
+    "godot",
+    "mcp",
+    "model-context-protocol",
+    "gamedev",
+    "ai",
+    "debugging"
+  ],
+  "license": "MIT",
+  "author": "Constantin Dallmann",
+  "contributors": [
+    "Solomon Elias (upstream godot-mcp editor toolset)"
+  ],
+  "homepage": "https://github.com/c000nstantin420-rgb/godot-dev-mcp",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/c000nstantin420-rgb/godot-dev-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/c000nstantin420-rgb/godot-dev-mcp/issues"
+  },
+  "type": "module",
+  "bin": {
+    "godot-dev-mcp": "./build/src/index.js"
+  },
+  "files": [
+    "build",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "clean": "node scripts/clean.js",
+    "build": "npm run clean && tsc && node scripts/build.js",
+    "test": "npm run build && node --test build/tests/unit/*.test.js",
+    "test:integration": "npm run build && node --test build/tests/integration/*.test.js",
+    "test:all": "npm run test && npm run test:integration",
+    "prepare": "npm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

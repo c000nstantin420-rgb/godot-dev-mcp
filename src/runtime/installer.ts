@@ -1,0 +1,98 @@
+/**
+ * Installs the runtime bridge into any Godot 4 project.
+ *
+ * The bridge is a single autoload script; installing it means copying the file
+ * and adding one `[autoload]` line, which is idempotent and safe to run twice.
+ */
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+
+export const BRIDGE_DIR = 'addons/godot_dev_bridge';
+export const BRIDGE_SCRIPT = `${BRIDGE_DIR}/bridge.gd`;
+export const AUTOLOAD_LINE = 'GodotDevBridge="*res://addons/godot_dev_bridge/bridge.gd"';
+
+/** The addon ships next to the compiled server (build/addon/...). */
+export function packagedBridgeDir(): string {
+  const candidates = [
+    join(HERE, '..', 'addon', 'godot_dev_bridge'),
+    join(HERE, '..', '..', 'addon', 'godot_dev_bridge'),
+  ];
+  for (const candidate of candidates) {
+    if (existsSync(join(candidate, 'bridge.gd'))) return candidate;
+  }
+  throw new Error(`bridge addon not found next to the server (looked in ${candidates.join(', ')})`);
+}
+
+export interface InstallResult {
+  projectPath: string;
+  copied: boolean;
+  autoloadAdded: boolean;
+  alreadyInstalled: boolean;
+}
+
+export function isBridgeInstalled(projectPath: string): boolean {
+  const script = join(projectPath, BRIDGE_SCRIPT);
+  const projectFile = join(projectPath, 'project.godot');
+  if (!existsSync(script) || !existsSync(projectFile)) return false;
+  return readFileSync(projectFile, 'utf8').includes('GodotDevBridge=');
+}
+
+export function installBridge(projectPath: string, options: { force?: boolean } = {}): InstallResult {
+  const projectFile = join(projectPath, 'project.godot');
+  if (!existsSync(projectFile)) {
+    throw new Error(`not a Godot project (no project.godot): ${projectPath}`);
+  }
+  const targetDir = join(projectPath, BRIDGE_DIR);
+  const sourceDir = packagedBridgeDir();
+  const copied = !existsSync(join(targetDir, 'bridge.gd')) || Boolean(options.force);
+  if (copied) {
+    mkdirSync(targetDir, { recursive: true });
+    cpSync(sourceDir, targetDir, { recursive: true });
+  }
+
+  let projectText = readFileSync(projectFile, 'utf8');
+  const alreadyInstalled = projectText.includes('GodotDevBridge=');
+  let autoloadAdded = false;
+  if (!alreadyInstalled) {
+    projectText = addAutoload(projectText);
+    writeFileSync(projectFile, projectText);
+    autoloadAdded = true;
+  }
+  return { projectPath, copied, autoloadAdded, alreadyInstalled };
+}
+
+/** Adds the autoload to the `[autoload]` section, creating it when missing. */
+export function addAutoload(projectText: string): string {
+  const lines = projectText.split(/\r?\n/);
+  const sectionIndex = lines.findIndex((line) => line.trim() === '[autoload]');
+  if (sectionIndex === -1) {
+    const trimmed = projectText.replace(/\s*$/, '');
+    return `${trimmed}\n\n[autoload]\n\n${AUTOLOAD_LINE}\n`;
+  }
+  let insertAt = sectionIndex + 1;
+  for (let i = sectionIndex + 1; i < lines.length; i++) {
+    const line = lines[i].trim();
+    if (line.startsWith('[')) break;
+    if (line === '') {
+      insertAt = i + 1;
+      continue;
+    }
+    insertAt = i + 1;
+  }
+  lines.splice(insertAt, 0, AUTOLOAD_LINE);
+  return lines.join('\n');
+}
+
+export function uninstallBridge(projectPath: string): void {
+  const projectFile = join(projectPath, 'project.godot');
+  if (!existsSync(projectFile)) return;
+  const text = readFileSync(projectFile, 'utf8');
+  const cleaned = text
+    .split(/\r?\n/)
+    .filter((line) => !line.trim().startsWith('GodotDevBridge='))
+    .join('\n');
+  writeFileSync(projectFile, cleaned);
+}

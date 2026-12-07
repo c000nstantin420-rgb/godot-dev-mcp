@@ -1,0 +1,42 @@
+# Changelog
+
+## 0.0.1 — first public build
+
+### Runtime bridge (new)
+- Godot autoload `godot_dev_bridge` that listens on loopback and speaks
+  newline-delimited JSON: `ping`, `eval`, `tree`, `node_get`, `node_set`, `call`,
+  `raycast`, `overlap`, `input`, `profiler`, `screenshot`, `errors`, `quit`.
+- `eval` runs real GDScript with `scene`, `tree` and `bridge` in scope; `expr`
+  uses the same identifiers and falls back to `Expression` in exported builds.
+- Screenshots wait for `RenderingServer.frame_post_draw`, support regions and
+  nearest-neighbour scaling, and refuse headless runs with a reason.
+
+### MCP tools (20 new, 34 total)
+- Session: `godot_install_bridge`, `godot_uninstall_bridge`,
+  `godot_runtime_start`, `godot_runtime_status`, `godot_runtime_stop`.
+- Inspect/control: `godot_eval`, `godot_call`, `godot_scene_tree`,
+  `godot_node_get`, `godot_node_set`, `godot_physics_raycast`,
+  `godot_physics_overlap`, `godot_input`, `godot_profiler`, `godot_screenshot`,
+  `godot_logs`, `godot_errors`.
+- CLI: `godot_run_script` (structured test runner), `godot_export_web`
+  (artefact + `.pck` hash), `godot_docs` (ClassDB lookup).
+
+### Session layer
+- Keeps one game process alive across calls; log ring buffer with sequence
+  numbers; grouped SCRIPT/SHADER/ERROR parsing with source locations.
+- `softwareRender: "auto"` fast-fails on GL context errors and retries with
+  Mesa llvmpipe, which makes screenshots work on nested displays and CI boxes.
+- Free-port selection per start; graceful quit → SIGTERM → SIGKILL.
+- `GODOT_DEV_BRIDGE_DISABLE=1` keeps headless tool runs from holding a port.
+- Optional `GODOT_DEV_BRIDGE_TOKEN` shared secret.
+
+### Tests
+- 20 unit tests (installer, bridge client, session log/error parsing, tool
+  registry) with no Godot required.
+- 19 integration checks against a real Godot project, plus a rendering run that
+  proves the captured PNG's centre pixel (`e63326ff`) is the fixture's red.
+
+### Inherited
+- The 14 editor/project tools and `godot_operations.gd` come from
+  [Coding-Solo/godot-mcp](https://github.com/Coding-Solo/godot-mcp) (MIT),
+  vendored unchanged behind the composite dispatcher.
