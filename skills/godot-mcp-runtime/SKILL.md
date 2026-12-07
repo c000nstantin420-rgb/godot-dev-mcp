@@ -59,6 +59,8 @@ Switch to a rendering run the moment the question is about pixels.
   the collider is the node you expect.
 - "Why is the effect invisible?" → `godot_errors` first (shader compile), then
   `godot_eval` on the effect node (`texture`, `modulate`, `visible`, `z_index`).
+  Read it after the **first rendered frame**: a count in the hundreds is a
+  per-frame failure, i.e. that element has never been drawn at all.
 - "Why is it slow?" → `godot_profiler` before and after a change; compare
   `draw_calls` and `process_ms`, not vibes.
 - "Did the input reach the game?" → `godot_input`, then eval a counter the game
