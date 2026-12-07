@@ -49,6 +49,7 @@
   "scripts": {
     "clean": "node scripts/clean.js",
     "build": "npm run clean && tsc && node scripts/build.js",
+    "start": "node build/src/index.js",
     "test": "npm run build && node --test build/tests/unit/*.test.js",
     "test:integration": "npm run build && node --test build/tests/integration/*.test.js",
     "test:all": "npm run test && npm run test:integration",
@@ -63,5 +64,6 @@
   },
   "engines": {
     "node": ">=18"
-  }
+  },
+  "main": "build/src/index.js"
 }
