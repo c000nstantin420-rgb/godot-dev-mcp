@@ -25,3 +25,34 @@ jobs:
         run: node --test build/tests/integration/*.test.js
         env:
           SKIP_GODOT_TESTS: '1'
+
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: cache Godot 4.7.2 headless (linux.x86_64)
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-4.7.2-stable-linux.x86_64
+      - name: download Godot 4.7.2
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p "$HOME/godot"
+          curl -fsSL -o /tmp/godot.zip \
+            https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          unzip -oq /tmp/godot.zip -d "$HOME/godot"
+      - name: make the Godot binary executable
+        run: chmod +x "$HOME/godot/Godot_v4.7.2-stable_linux.x86_64"
+      - run: npm ci
+      - run: npm run build
+      - name: integration suite with a real Godot (headless, no pixels)
+        env:
+          GODOT_PATH: /home/runner/godot/Godot_v4.7.2-stable_linux.x86_64
+          SKIP_RENDER: '1'
+        run: node --test build/tests/integration/*.test.js
