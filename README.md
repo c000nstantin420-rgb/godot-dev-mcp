@@ -18,7 +18,7 @@ Desktop**, **Cursor**, **Cline**, **Zed**, or your own agent. Twelve composite
 tools, 57 actions, one server, zero project-specific code.
 
 ```text
-10 tools, one per domain, each with an `action` enum
+12 tools, one per domain, each with an `action` enum
 57 actions, documented in-tool by godot_help
 0 editor-authoring tools: scenes and assets belong in the editor
 ```
