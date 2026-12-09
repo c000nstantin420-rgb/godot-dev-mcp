@@ -2,6 +2,15 @@
 
 ## 0.1.0 — lean surface
 
+- New `godot_code`: diagnostics, symbols, definition, references, hover and
+  rename from Godot's own GDScript language server (started headless on demand,
+  kept warm, stopped explicitly). Real semantic errors, not regex guesses.
+- `godot_debug` grows to nine actions: `pause`, `resume`, `step`, `time_scale`,
+  `stack`, `watch_property`, `watch_signal`, `monitors` next to `profiler`.
+- `godot_scene query`: `nodes | where hp < 50 | order by hp desc | set hp = 100`.
+- `godot_logs diff` (cursor) and `godot_logs clear`.
+
+
 - **Breaking:** the 14 inherited editor tools are gone. `launch_editor`,
   `run_project`, `stop_project`, `get_debug_output`, `get_godot_version`,
   `get_project_info`, `list_projects`, `create_scene`, `add_node`, `load_sprite`,

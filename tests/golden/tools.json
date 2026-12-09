@@ -1,6 +1,22 @@
 {
   "tools": [
     {
+      "name": "godot_code",
+      "required": [
+        "action"
+      ],
+      "actions": [
+        "diagnostics",
+        "symbols",
+        "definition",
+        "references",
+        "hover",
+        "rename",
+        "status",
+        "stop"
+      ]
+    },
+    {
       "name": "godot_debug",
       "required": [
         "action"

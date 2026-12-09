@@ -2,6 +2,72 @@
   "$comment": "Coverage map for tests/integration/matrix.test.ts. Every action advertised by tools/list must have an entry here; keys are '<tool>.<action>'. $PROJECT is replaced with the booted fixture directory. An action without an entry fails the matrix ('tested = covered').",
   "aliases": {},
   "calls": {
+    "godot_code.diagnostics": {
+      "order": 2,
+      "args": {
+        "projectPath": "$PROJECT",
+        "includeWarnings": false
+      },
+      "expect": "ok",
+      "note": "Starts the language server on the fixture before any game session exists."
+    },
+    "godot_code.symbols": {
+      "order": 3,
+      "args": {
+        "projectPath": "$PROJECT",
+        "file": "probe.gd"
+      },
+      "expect": "ok"
+    },
+    "godot_code.definition": {
+      "order": 4,
+      "args": {
+        "projectPath": "$PROJECT",
+        "file": "probe.gd",
+        "symbol": "take_hit"
+      },
+      "expect": "ok"
+    },
+    "godot_code.references": {
+      "order": 5,
+      "args": {
+        "projectPath": "$PROJECT",
+        "file": "probe.gd",
+        "symbol": "hp"
+      },
+      "expect": "ok"
+    },
+    "godot_code.hover": {
+      "order": 6,
+      "args": {
+        "projectPath": "$PROJECT",
+        "file": "probe.gd",
+        "symbol": "take_hit"
+      },
+      "expect": "ok"
+    },
+    "godot_code.rename": {
+      "order": 7,
+      "args": {
+        "projectPath": "$PROJECT",
+        "file": "probe.gd",
+        "symbol": "hp",
+        "newName": "health"
+      },
+      "expect": "ok",
+      "note": "Dry run: apply stays false so the fixture keeps its hp."
+    },
+    "godot_code.status": {
+      "order": 8,
+      "args": {},
+      "expect": "ok"
+    },
+    "godot_code.stop": {
+      "order": 9,
+      "args": {},
+      "expect": "ok",
+      "note": "Free the port and the memory before the game session boots."
+    },
     "godot_run.stop": {
       "order": 10,
       "args": {},

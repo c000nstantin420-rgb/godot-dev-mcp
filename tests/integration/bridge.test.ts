@@ -13,7 +13,9 @@ test('runtime bridge: full flow against a real Godot project', { skip: !godotAva
   try {
     const listed = await client.listTools();
     // 0.1.0 surface: composite tools, each carrying an action enum.
-    assert.equal(listed.tools.length, 10, 'ten composite tools');
+    // The exact surface is pinned by tests/golden/tools.json; here we only care
+    // that every entry is a namespaced composite tool with actions.
+    assert.ok(listed.tools.length >= 10, `expected the composite surface, got ${listed.tools.length} tools`);
     for (const tool of listed.tools) {
       assert.match(tool.name, /^godot_/, `${tool.name} must be namespaced`);
       const actions = (tool.inputSchema as any)?.properties?.action?.enum;

@@ -8,6 +8,7 @@ import { logsTool } from './logs.js';
 import { viewTool } from './view.js';
 import { sceneTool } from './scene.js';
 import { debugTool } from './debug.js';
+import { codeTool } from './code.js';
 import { inputTool } from './input.js';
 import { physicsTool } from './physics.js';
 
@@ -26,6 +27,7 @@ export const TOOL_SPECS: ToolSpec[] = [
   viewTool,
   sceneTool,
   debugTool,
+  codeTool,
   inputTool,
   physicsTool,
 ];
