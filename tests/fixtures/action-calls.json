@@ -10,18 +10,26 @@
     },
     "godot_run.start": {
       "order": 20,
-      "args": { "projectPath": "$PROJECT", "headless": true, "timeoutSec": 60 },
+      "args": {
+        "projectPath": "$PROJECT",
+        "headless": true,
+        "timeoutSec": 60
+      },
       "expect": "ok"
     },
     "godot_health.install_bridge": {
       "order": 30,
-      "args": { "projectPath": "$PROJECT" },
+      "args": {
+        "projectPath": "$PROJECT"
+      },
       "expect": "ok",
       "note": "Idempotent: start already installed it."
     },
     "godot_health.check": {
       "order": 35,
-      "args": { "projectPath": "$PROJECT" },
+      "args": {
+        "projectPath": "$PROJECT"
+      },
       "expect": "ok"
     },
     "godot_run.status": {
@@ -31,57 +39,124 @@
     },
     "godot_scene.eval": {
       "order": 50,
-      "args": { "mode": "expr", "code": "scene.hp" },
+      "args": {
+        "mode": "expr",
+        "code": "scene.hp"
+      },
       "expect": "ok"
     },
     "godot_scene.call": {
       "order": 60,
-      "args": { "path": ".", "method": "take_hit", "args": [1.5] },
+      "args": {
+        "path": ".",
+        "method": "take_hit",
+        "args": [
+          1.5
+        ]
+      },
       "expect": "ok"
     },
     "godot_scene.tree": {
       "order": 70,
-      "args": { "maxDepth": 2 },
+      "args": {
+        "maxDepth": 2
+      },
       "expect": "ok"
     },
     "godot_scene.get": {
       "order": 80,
-      "args": { "path": ".", "props": ["hp"] },
+      "args": {
+        "path": ".",
+        "props": [
+          "hp"
+        ]
+      },
       "expect": "ok"
     },
     "godot_scene.set": {
       "order": 90,
-      "args": { "path": ".", "props": { "hp": 42 } },
+      "args": {
+        "path": ".",
+        "props": {
+          "hp": 42
+        }
+      },
       "expect": "ok"
     },
     "godot_scene.find": {
       "order": 95,
-      "args": { "by": "name", "pattern": "*" },
+      "args": {
+        "by": "name",
+        "pattern": "*"
+      },
+      "expect": "ok"
+    },
+    "godot_scene.query": {
+      "order": 96,
+      "args": {
+        "query": "nodes | where hp < 50 | limit 2"
+      },
       "expect": "ok"
     },
     "godot_physics.raycast": {
       "order": 100,
-      "args": { "from": [60, 90], "to": [240, 90], "mask": 2 },
+      "args": {
+        "from": [
+          60,
+          90
+        ],
+        "to": [
+          240,
+          90
+        ],
+        "mask": 2
+      },
       "expect": "ok"
     },
     "godot_physics.overlap": {
       "order": 110,
-      "args": { "mode": "rect", "position": [160, 90], "size": [30, 30], "mask": 2 },
+      "args": {
+        "mode": "rect",
+        "position": [
+          160,
+          90
+        ],
+        "size": [
+          30,
+          30
+        ],
+        "mask": 2
+      },
       "expect": "ok"
     },
     "godot_input.key": {
       "order": 120,
-      "args": { "keycode": 32, "pressed": true },
+      "args": {
+        "keycode": 32,
+        "pressed": true
+      },
       "expect": "ok"
     },
     "godot_input.mouse": {
       "order": 122,
-      "args": { "mode": "move", "relative": [4, 0] },
+      "args": {
+        "mode": "move",
+        "relative": [
+          4,
+          0
+        ]
+      },
       "expect": "ok"
     },
     "godot_input.touch": {
       "order": 124,
-      "args": { "position": [160, 90], "pressed": true },
+      "args": {
+        "position": [
+          160,
+          90
+        ],
+        "pressed": true
+      },
       "expect": "ok"
     },
     "godot_debug.profiler": {
@@ -92,12 +167,16 @@
     "godot_view.screenshot": {
       "order": 140,
       "args": {},
-      "expect": { "error": "headless|render" },
+      "expect": {
+        "error": "headless|render"
+      },
       "note": "The matrix boots headless; the pixel path lives in bridge.test.ts behind GODOT_RENDER_TEST=1."
     },
     "godot_logs.tail": {
       "order": 150,
-      "args": { "tail": 5 },
+      "args": {
+        "tail": 5
+      },
       "expect": "ok"
     },
     "godot_logs.errors": {
@@ -105,41 +184,70 @@
       "args": {},
       "expect": "ok"
     },
+    "godot_logs.diff": {
+      "order": 162,
+      "args": {},
+      "expect": "ok",
+      "note": "First call returns a cursor to pass back."
+    },
+    "godot_logs.clear": {
+      "order": 164,
+      "args": {},
+      "expect": "ok"
+    },
     "godot_project.info": {
       "order": 170,
-      "args": { "projectPath": "$PROJECT" },
+      "args": {
+        "projectPath": "$PROJECT"
+      },
       "expect": "ok"
     },
     "godot_project.settings": {
       "order": 172,
-      "args": { "projectPath": "$PROJECT" },
+      "args": {
+        "projectPath": "$PROJECT"
+      },
       "expect": "ok"
     },
     "godot_project.autoloads": {
       "order": 174,
-      "args": { "projectPath": "$PROJECT" },
+      "args": {
+        "projectPath": "$PROJECT"
+      },
       "expect": "ok"
     },
     "godot_project.uid": {
       "order": 176,
-      "args": { "projectPath": "$PROJECT", "file": "probe.gd" },
+      "args": {
+        "projectPath": "$PROJECT",
+        "file": "probe.gd"
+      },
       "expect": "ok",
       "note": "A missing .uid file is a valid answer (uid: null), not an error."
     },
     "godot_project.search": {
       "order": 178,
-      "args": { "projectPath": "$PROJECT", "pattern": "hp", "limit": 5 },
+      "args": {
+        "projectPath": "$PROJECT",
+        "pattern": "hp",
+        "limit": 5
+      },
       "expect": "ok"
     },
     "godot_run.script": {
       "order": 200,
-      "args": { "projectPath": "$PROJECT", "scriptPath": "$PROJECT/run_test.gd" },
+      "args": {
+        "projectPath": "$PROJECT",
+        "scriptPath": "$PROJECT/run_test.gd"
+      },
       "expect": "ok",
       "payloadOk": true
     },
     "godot_project.export_web": {
       "order": 210,
-      "args": { "projectPath": "$PROJECT" },
+      "args": {
+        "projectPath": "$PROJECT"
+      },
       "expect": "ok",
       "payloadOk": false,
       "note": "The fixture ships no export_presets.cfg: the MCP call succeeds and its payload documents ok:false."
@@ -151,17 +259,81 @@
     },
     "godot_help.describe": {
       "order": 222,
-      "args": { "tool": "godot_scene", "action_name": "eval" },
+      "args": {
+        "tool": "godot_scene",
+        "action_name": "eval"
+      },
       "expect": "ok"
     },
     "godot_help.api": {
       "order": 224,
-      "args": { "className": "Node2D", "member": "position" },
+      "args": {
+        "className": "Node2D",
+        "member": "position"
+      },
+      "expect": "ok"
+    },
+    "godot_debug.pause": {
+      "order": 300,
+      "args": {},
+      "expect": "ok"
+    },
+    "godot_debug.step": {
+      "order": 302,
+      "args": {
+        "frames": 2
+      },
+      "expect": "ok"
+    },
+    "godot_debug.time_scale": {
+      "order": 304,
+      "args": {
+        "value": 1
+      },
+      "expect": "ok"
+    },
+    "godot_debug.stack": {
+      "order": 306,
+      "args": {},
+      "expect": "ok"
+    },
+    "godot_debug.watch_property": {
+      "order": 308,
+      "args": {
+        "path": ".",
+        "prop": "hp",
+        "samples": 2,
+        "durationMs": 60
+      },
+      "expect": "ok"
+    },
+    "godot_debug.watch_signal": {
+      "order": 310,
+      "args": {
+        "path": ".",
+        "signal": "renamed",
+        "durationMs": 60
+      },
+      "expect": "ok"
+    },
+    "godot_debug.monitors": {
+      "order": 312,
+      "args": {
+        "samples": 2,
+        "durationMs": 60
+      },
+      "expect": "ok"
+    },
+    "godot_debug.resume": {
+      "order": 314,
+      "args": {},
       "expect": "ok"
     },
     "godot_health.uninstall_bridge": {
       "order": 900,
-      "args": { "projectPath": "$PROJECT" },
+      "args": {
+        "projectPath": "$PROJECT"
+      },
       "expect": "ok",
       "note": "Last: the uninstall must not race the session tools that need the bridge."
     }

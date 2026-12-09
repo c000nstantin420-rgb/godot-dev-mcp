@@ -22,9 +22,13 @@ var _token := ""
 var _frames := 0
 var _log: Array = []
 var _log_cap := 400
+## Signal watches keyed by a client-supplied id: {node, signal, callable, timestamps, started_ms}.
+var _watches := {}
 
 
 func _ready() -> void:
+	# PROCESS_MODE_ALWAYS keeps the socket answering after `pause` sets
+	# get_tree().paused = true; without it the debugger cannot un-pause itself.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	if OS.has_feature("web"):
 		# browsers have no TCP sockets; a shipped web build must stay silent
@@ -130,6 +134,22 @@ func _dispatch(line: String) -> Dictionary:
 			result = _cmd_input(req)
 		"profiler":
 			result = _cmd_profiler()
+		"pause":
+			result = await _cmd_pause()
+		"resume":
+			result = _cmd_resume()
+		"step":
+			result = await _cmd_step(req)
+		"time_scale":
+			result = _cmd_time_scale(req)
+		"stack":
+			result = _cmd_stack()
+		"watch_signal_start":
+			result = _cmd_watch_signal_start(req)
+		"watch_signal_read":
+			result = _cmd_watch_signal_read(req)
+		"watch_signal_stop":
+			result = _cmd_watch_signal_stop(req)
 		"errors":
 			result = {"ok": true, "log": _log}
 		"screenshot":
@@ -429,6 +449,135 @@ func _cmd_profiler() -> Dictionary:
 	return {"ok": true, "monitors": monitors, "render": render,
 		"adapter": RenderingServer.get_video_adapter_name(),
 		"viewport": [get_viewport().get_visible_rect().size.x, get_viewport().get_visible_rect().size.y]}
+
+
+func _cmd_pause() -> Dictionary:
+	var was_paused := get_tree().paused
+	get_tree().paused = true
+	# The frame that handled this request may still step a tween after the bridge
+	# node processed it; wait for that frame to end so a reply means "frozen".
+	await get_tree().process_frame
+	return {"ok": true, "paused": get_tree().paused, "was_paused": was_paused, "frames": _frames}
+
+
+func _cmd_resume() -> Dictionary:
+	var was_paused := get_tree().paused
+	get_tree().paused = false
+	return {"ok": true, "paused": get_tree().paused, "was_paused": was_paused, "frames": _frames}
+
+
+func _cmd_step(req: Dictionary) -> Dictionary:
+	# A debugger step must actually advance the game once, so unpause for exactly
+	# N bridge process frames (bridge is PROCESS_MODE_ALWAYS and counts even while
+	# paused) and pause again before the next frame's node processing starts.
+	var requested := clampi(int(req.get("frames", 1)), 1, 3600)
+	var start := _frames
+	var deadline := Time.get_ticks_msec() + 120000
+	get_tree().paused = false
+	while _frames < start + requested and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+	get_tree().paused = true
+	return {"ok": true, "requested": requested, "frames": _frames - start,
+		"advanced": _frames - start, "paused": get_tree().paused, "frame": _frames}
+
+
+func _cmd_time_scale(req: Dictionary) -> Dictionary:
+	var previous := Engine.time_scale
+	if not req.has("value") or req["value"] == null:
+		return {"ok": true, "previous": previous, "value": previous, "clamped": false}
+	var asked := float(req["value"])
+	var applied := clampf(asked, 0.0, 10.0)
+	Engine.time_scale = applied
+	return {"ok": true, "previous": previous, "value": Engine.time_scale, "clamped": applied != asked}
+
+
+func _cmd_stack() -> Dictionary:
+	# `get_stack()` describes the bridge's own GDScript frames. There is no DAP
+	# breakpoint here, so this is a live call stack, not the game's break frame.
+	var report := _cmd_profiler()
+	return {"ok": true, "frames": _capture_stack(),
+		"performance": report.get("monitors", {}),
+		"note": "bridge call stack via get_stack(); not a DAP breakpoint frame"}
+
+
+func _capture_stack() -> Array:
+	var out: Array = []
+	for frame in get_stack():
+		out.append({
+			"function": str(frame.get("function", "")),
+			"source": str(frame.get("source", "")),
+			"line": int(frame.get("line", -1)),
+		})
+	return out
+
+
+func _cmd_watch_signal_start(req: Dictionary) -> Dictionary:
+	var id := str(req.get("id", ""))
+	if id == "":
+		return {"ok": false, "error": "id is required"}
+	var target := _node_at(str(req.get("path", "")))
+	if target == null:
+		return {"ok": false, "error": "node not found: %s" % req.get("path", "")}
+	var sig := str(req.get("signal", ""))
+	if sig == "":
+		return {"ok": false, "error": "signal is required"}
+	if not target.has_signal(sig):
+		return {"ok": false, "error": "no signal %s on %s" % [sig, target.get_class()]}
+	_stop_watch(id)
+	var cb := Callable(self, "_on_watched_signal").bind(id)
+	var err := target.connect(sig, cb)
+	if err != OK:
+		return {"ok": false, "error": "connect failed: %s" % error_string(err)}
+	_watches[id] = {
+		"node": target,
+		"signal": sig,
+		"callable": cb,
+		"timestamps": [],
+		"started_ms": Time.get_ticks_msec(),
+	}
+	return {"ok": true, "id": id, "path": str(get_path_to(target)), "signal": sig, "count": 0}
+
+
+func _cmd_watch_signal_read(req: Dictionary) -> Dictionary:
+	var id := str(req.get("id", ""))
+	if not _watches.has(id):
+		return {"ok": false, "error": "unknown watch: %s" % id}
+	var watch: Dictionary = _watches[id]
+	var stamps: Array = watch["timestamps"]
+	var target: Node = watch["node"]
+	var target_path := ""
+	if is_instance_valid(target):
+		target_path = str(get_path_to(target))
+	return {"ok": true, "id": id, "count": stamps.size(), "timestamps": stamps.duplicate(),
+		"path": target_path, "signal": watch["signal"],
+		"elapsed_ms": Time.get_ticks_msec() - int(watch["started_ms"])}
+
+
+func _cmd_watch_signal_stop(req: Dictionary) -> Dictionary:
+	var id := str(req.get("id", ""))
+	var existed := _watches.has(id)
+	var count := 0
+	if existed:
+		count = (_watches[id]["timestamps"] as Array).size()
+		_stop_watch(id)
+	return {"ok": true, "id": id, "stopped": existed, "count": count}
+
+
+func _on_watched_signal(id: String) -> void:
+	if not _watches.has(id):
+		return
+	var stamps: Array = _watches[id]["timestamps"]
+	stamps.append(Time.get_ticks_msec())
+
+
+func _stop_watch(id: String) -> void:
+	if not _watches.has(id):
+		return
+	var watch: Dictionary = _watches[id]
+	var target: Node = watch["node"]
+	if is_instance_valid(target) and target.is_connected(watch["signal"], watch["callable"]):
+		target.disconnect(watch["signal"], watch["callable"])
+	_watches.erase(id)
 
 
 func _cmd_screenshot(req: Dictionary) -> Dictionary:

@@ -1,4 +1,5 @@
 import { OBJ, send, snake, ToolError, type ToolSpec } from '../registry.js';
+import { evaluateQuery, parseQuery } from '../query.js';
 
 /**
  * The live scene graph: read it, change it, call into it, evaluate against it.
@@ -135,6 +136,75 @@ export const sceneTool: ToolSpec = {
           total: nodes.length,
           truncated: nodes.length >= limit,
           nodes,
+        };
+      },
+    },
+    query: {
+      description:
+        'Run a pipeline query over the live scene: `nodes | where hp < 50 | order by hp desc | set hp = 100`. Filters on any property (or the tree built-ins path/class/name), limits, sorts and optionally writes in one call. A malformed query returns a parse error with the reason, not a crash.',
+      args: {
+        query: {
+          type: 'string',
+          description:
+            'Pipeline: `<nodes|scene> (| where <prop> <op> <value>)* (| limit N)? (| order by <prop> [asc|desc])? (| set <prop> = <value>)?`; ops are == != > >= < <= startswith contains',
+        },
+        limit: {
+          type: 'number',
+          description: 'Cap on returned matches (default 100). Use `| limit N` inside the query to cap the pipeline itself.',
+        },
+      },
+      required: ['query'],
+      async run(ctx) {
+        const raw = typeof ctx.args.query === 'string' ? ctx.args.query : '';
+        if (raw.trim() === '') throw new ToolError('query is required');
+        const parsed = parseQuery(raw);
+        if (parsed.error || !parsed.ast) {
+          throw new ToolError(`query parse error: ${parsed.error ?? 'unknown parse error'}`);
+        }
+
+        const tree = await send(ctx, { cmd: 'tree', path: '', max_depth: 64 });
+        const result = await evaluateQuery(parsed.ast, {
+          fetchTree: async () => tree.tree,
+          // One eval round-trip for every node x property pair: the tree can be
+          // large and one TCP connection per node would dominate the query.
+          fetchProps: async (paths, props) => {
+            const asGdJson = (value: unknown) => JSON.stringify(JSON.stringify(value));
+            const code = [
+              `var paths = JSON.parse_string(${asGdJson(paths)})`,
+              `var props = JSON.parse_string(${asGdJson(props)})`,
+              'var out = {}',
+              'for p in paths:',
+              '\tvar n = scene.get_node_or_null(p)',
+              '\tif n == null:',
+              '\t\tcontinue',
+              '\tvar values = {}',
+              '\tfor key in props:',
+              '\t\tvalues[key] = n.get(key)',
+              '\tout[p] = values',
+              'return out',
+            ].join('\n');
+            const values = await send(ctx, { cmd: 'eval', mode: 'script', code });
+            return values.value && typeof values.value === 'object' ? values.value : {};
+          },
+          applySet: async (path, props) => {
+            const written = await send(ctx, { cmd: 'node_set', path, props });
+            return written.changed ?? {};
+          },
+        });
+
+        const hardLimit = Number(ctx.args.limit);
+        const cap = Number.isFinite(hardLimit) && hardLimit >= 1 ? Math.floor(hardLimit) : 100;
+        const matched = result.matched.slice(0, cap);
+        return {
+          ok: true,
+          query: raw,
+          source: parsed.ast.source,
+          matched,
+          count: matched.length,
+          total: result.matched.length,
+          truncated: matched.length < result.matched.length,
+          changed: result.changed,
+          errors: result.errors,
         };
       },
     },

@@ -101,6 +101,18 @@ part of the default surface.**
 | 17 | Export (partial) | 1.6 | preset list + web export hash unchanged from 0.0.4 |
 | 18 | Health + help | 1.4, 1.3 | health reports binary/version/LSP; help covers 100 % of actions |
 
+## 4a. Execution status
+
+| Phase | State | Evidence |
+|---|---|---|
+| 0 fixtures/harness/golden/CI | **done** (`0d2b3f8`…`62b2843`) | probe2d + probe3d boot, matrix gate, golden, CI job |
+| 1 delete legacy + registry | **done** (`dd6d0ed`) | 10 tools / 31 actions, unit 34/34, integration 52/52, render 53/53 |
+| 3 debug/pause/watch (agent D) | in flight | — |
+| 5 query/error-diff/logs (agent F) | in flight | — |
+| 2 LSP (`godot_code`) | next, by the orchestrator | — |
+| 4 QA pack (`godot_view`/`godot_test`) | next | — |
+| 6 skill/docs/release | after 2–5 | `npm run docs` already ships |
+
 ## 5. Phases and tasks
 
 ### Phase 0 — Fixtures and harness (blocks everything; subagent A)

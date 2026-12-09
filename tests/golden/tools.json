@@ -6,7 +6,15 @@
         "action"
       ],
       "actions": [
-        "profiler"
+        "profiler",
+        "pause",
+        "resume",
+        "step",
+        "time_scale",
+        "stack",
+        "watch_property",
+        "watch_signal",
+        "monitors"
       ]
     },
     {
@@ -49,7 +57,9 @@
       ],
       "actions": [
         "tail",
-        "errors"
+        "errors",
+        "diff",
+        "clear"
       ]
     },
     {
@@ -99,7 +109,8 @@
         "set",
         "call",
         "eval",
-        "find"
+        "find",
+        "query"
       ]
     },
     {
