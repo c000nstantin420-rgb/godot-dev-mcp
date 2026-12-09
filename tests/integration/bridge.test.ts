@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { callTool, connect, copyFixture, hasGodot } from '../helpers.js';
 
 const godotAvailable = await hasGodot();
-const renderAvailable = godotAvailable && process.env.GODOT_RENDER_TEST === '1';
+const renderAvailable = godotAvailable && process.env.GODOT_RENDER_TEST === '1' && process.env.SKIP_RENDER !== '1';
 
 test('runtime bridge: full flow against a real Godot project', { skip: !godotAvailable, timeout: 180_000 }, async (t) => {
   const project = copyFixture();
