@@ -1,0 +1,39 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://probe3d.gd" id="1_main"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_green"]
+albedo_color = Color(0.1, 0.8, 0.2, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_green"]
+material = SubResource("StandardMaterial3D_green")
+size = Vector3(1, 1, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_green"]
+size = Vector3(1, 1, 1)
+
+[node name="Main3D" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="Walker" type="CharacterBody3D" parent="."]
+
+[node name="GreenBox" type="MeshInstance3D" parent="Walker"]
+mesh = SubResource("BoxMesh_green")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walker"]
+shape = SubResource("BoxShape3D_green")
+
+[node name="Hurtbox" type="Area3D" parent="."]
+collision_layer = 2
+collision_mask = 0
+monitoring = false
+monitorable = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox"]
+shape = SubResource("BoxShape3D_green")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.894427, -0.447214, 0, 0.447214, 0.894427, 0, 1.5, 3)
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.707107, -0.707107, 0, 0.707107, 0.707107, 0, 5, 0)
