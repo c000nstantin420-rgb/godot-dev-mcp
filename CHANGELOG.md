@@ -1,38 +1,34 @@
 # Changelog
 
-## 0.1.0 — lean surface
+## 0.8.0 — lean surface, compiler in the loop
 
-- New `godot_test`: `wait`, `wait_for_node`, `wait_for_signal`, `expect`,
-  `expect_no_errors` — waiting with deadlines and assertions that return `pass`
-  instead of throwing.
-- `godot_view` gains `pixel` (one framebuffer pixel) and `diff` (visual
-  regression with ratio, max delta, bounding box and a red-on-grey diff image).
+**Breaking:** the surface is composite and the inherited editor tools are gone.
 
+- 34 flat tools became 12 composite tools with 57 actions: `godot_help`,
+  `godot_health`, `godot_project`, `godot_run`, `godot_logs`, `godot_view`,
+  `godot_scene`, `godot_debug`, `godot_code`, `godot_test`, `godot_input`,
+  `godot_physics`. Every action is documented by `godot_help`, generated from the
+  same registry the server serves.
+- **Breaking:** the 14 editor tools (`launch_editor`, `run_project`,
+  `stop_project`, `get_debug_output`, `get_godot_version`, `get_project_info`,
+  `list_projects`, `create_scene`, `add_node`, `load_sprite`,
+  `export_mesh_library`, `save_scene`, `get_uid`, `update_project_uids`) were
+  removed: half duplicated the runtime tools, half was scene authoring.
 - New `godot_code`: diagnostics, symbols, definition, references, hover and
-  rename from Godot's own GDScript language server (started headless on demand,
-  kept warm, stopped explicitly). Real semantic errors, not regex guesses.
+  rename from Godot's own GDScript language server (headless editor spawned on
+  demand, kept warm, stopped explicitly). Semantic errors, not regex guesses.
+- New `godot_test`: `wait`, `wait_for_node`, `wait_for_signal`, `expect`,
+  `expect_no_errors` — deadlines and assertions that return `pass`.
+- `godot_view` gains `pixel` and `diff` (visual regression: ratio, max delta,
+  bounding box, red-on-grey diff image, size mismatch reported not resampled).
 - `godot_debug` grows to nine actions: `pause`, `resume`, `step`, `time_scale`,
   `stack`, `watch_property`, `watch_signal`, `monitors` next to `profiler`.
-- `godot_scene query`: `nodes | where hp < 50 | order by hp desc | set hp = 100`.
-- `godot_logs diff` (cursor) and `godot_logs clear`.
-
-
-- **Breaking:** the 14 inherited editor tools are gone. `launch_editor`,
-  `run_project`, `stop_project`, `get_debug_output`, `get_godot_version`,
-  `get_project_info`, `list_projects`, `create_scene`, `add_node`, `load_sprite`,
-  `export_mesh_library`, `save_scene`, `get_uid` and `update_project_uids` were
-  either duplicated by runtime tools or were scene authoring.
-- **Breaking:** 34 flat tools became 10 composite tools with an `action` enum:
-  `godot_help`, `godot_health`, `godot_project`, `godot_run`, `godot_logs`,
-  `godot_view`, `godot_scene`, `godot_debug`, `godot_input`, `godot_physics`.
-- New `godot_help` (`tools`/`describe`/`api`) and `godot_health`
-  (`check`/`install_bridge`/`uninstall_bridge`).
+- `godot_scene` gains `find` and `query` (`nodes | where hp < 50 | set hp = 100`).
+- `godot_logs` gains `diff` (seq cursor) and `clear`.
 - New read-only project actions: `info`, `settings`, `autoloads`, `uid`, `search`.
-- New `godot_scene find` (by class/group/script/name).
-- `godot_input` speaks in actions (`key`/`mouse`/`touch`) instead of a `type` field.
-- Tests: a 2D **and** a 3D fixture, a matrix that fails when any advertised action
-  has no recorded call, a golden surface snapshot, and a CI job that runs the
-  integration suite against a real headless Godot.
+- Tests: 2D and 3D fixtures, an action matrix that fails when any advertised
+  action has no recorded call, a golden surface snapshot, a CI job against a real
+  headless Godot, and a language-server suite. 53 unit + 131 integration tests.
 
 ## 0.0.4 — discoverable
 

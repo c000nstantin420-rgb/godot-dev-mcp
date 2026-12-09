@@ -205,7 +205,7 @@ because both are generated from the same registry.
 talk to the running game: it starts Godot's own GDScript language server and
 answers with the editor's diagnostics, symbols and rename edits. The 14 inherited editor tools
 (`launch_editor`, `create_scene`, `add_node`, `load_sprite`, `export_mesh_library`,
-`save_scene`, `get_uid`, `update_project_uids`, …) were removed in 0.1.0: they
+`save_scene`, `get_uid`, `update_project_uids`, …) were removed in 0.8.0: they
 duplicated the runtime tools and turned the server into a worse scene builder than
 the editor itself.
 
@@ -350,7 +350,7 @@ per frame, not 75 separate bugs.
 **Is this a fork of `godot-mcp`?**
 The editor toolset of 0.0.x was vendored from
 [Coding-Solo/godot-mcp](https://github.com/Coding-Solo/godot-mcp) (MIT, see
-credits) and was removed in 0.1.0. The runtime bridge, session layer, installer,
+credits) and was removed in 0.8.0. The runtime bridge, session layer, installer,
 registry and every tool in this server are new here.
 
 **Can I use it in CI?**

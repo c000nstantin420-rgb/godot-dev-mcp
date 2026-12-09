@@ -1,6 +1,6 @@
 {
   "name": "godot-dev-mcp",
-  "version": "0.1.0",
+  "version": "0.8.0",
   "description": "MCP server for Godot 4 with a live runtime bridge: 34 tools for AI agents - screenshots, GDScript eval, physics probes, input injection, profiler and grouped engine errors. Works with Claude Code, Cursor, Cline and Zed.",
   "keywords": [
     "godot",
