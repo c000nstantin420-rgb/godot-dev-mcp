@@ -4,7 +4,7 @@
 [![license](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D18-3c873a?style=flat-square)](https://nodejs.org)
 [![godot](https://img.shields.io/badge/godot-4.x-478cbf?style=flat-square)](https://godotengine.org)
-[![tests](https://img.shields.io/badge/tests-41%20passing-brightgreen?style=flat-square)](tests)
+[![tests](https://img.shields.io/badge/tests-86%20passing-brightgreen?style=flat-square)](tests)
 
 ![what an agent does with a running game](docs/demo.png)
 
@@ -14,13 +14,13 @@ raycast the physics space, inject input, read the profiler, group engine errors 
 then edit and repeat without restarting anything.
 
 Works with any Godot 4 project and any MCP client: **Claude Code**, **Claude
-Desktop**, **Cursor**, **Cline**, **Zed**, or your own agent. 34 tools, one
-server, zero project-specific code.
+Desktop**, **Cursor**, **Cline**, **Zed**, or your own agent. Ten composite
+tools, 31 actions, one server, zero project-specific code.
 
 ```text
-14 editor/project tools (inherited, MIT, from Coding-Solo/godot-mcp)
-+ 20 runtime tools (this project)
-= 34 tools behind one MCP server
+10 tools, one per domain, each with an `action` enum
+31 actions, documented in-tool by godot_help
+0 editor-authoring tools: scenes and assets belong in the editor
 ```
 
 ---
@@ -162,15 +162,16 @@ or for a local clone `"command": "node"` and `"args": ["/abs/path/godot-dev-mcp/
 ## Quick start
 
 ```text
-1. godot_install_bridge   { projectPath: "/path/to/game" }
-2. godot_runtime_start    { projectPath: "/path/to/game", headless: false }
-3. godot_screenshot       { path: "/tmp/frame.png", scale: 2 }
-4. godot_eval             { code: "return get_tree().current_scene.name" }
-5. godot_runtime_stop     {}
+1. godot_run      { action: "start", projectPath: "/path/to/game", headless: false }
+2. godot_view     { action: "screenshot", path: "/tmp/frame.png", scale: 2 }
+3. godot_scene    { action: "eval", code: "return get_tree().current_scene.name" }
+4. godot_logs     { action: "errors" }
+5. godot_run      { action: "stop" }
 ```
 
-`godot_runtime_start` installs the bridge itself when it is missing, so step 1 is
-optional — it exists so you can prepare a project without launching it.
+`godot_run action=start` installs the bridge itself when it is missing, so there
+is no separate install step — `godot_health action=install_bridge` exists for
+preparing a project without launching it.
 
 `headless: true` is fine for logic (eval, tree, physics, input, profiler) but a
 headless run has **no framebuffer**: screenshots return a clear error instead of a
@@ -178,37 +179,34 @@ black image.
 
 ---
 
-## The 20 runtime tools
+## The ten tools
 
-| Tool | What it gives you |
+Composite tools: one entry per domain, each with an `action` enum. Call
+`godot_help action=tools` for the live list and `godot_help action=describe` for
+the exact arguments of one action — nothing below can drift from the code,
+because both are generated from the same registry.
+
+| Tool | Actions |
 | --- | --- |
-| `godot_install_bridge` | Copies the autoload and adds it to `project.godot` (idempotent) |
-| `godot_uninstall_bridge` | Removes the autoload **and** the addon folder before shipping |
-| `godot_runtime_start` | Launches the game with the bridge, returns port/pid/backend |
-| `godot_runtime_status` | Session info + live ping |
-| `godot_runtime_stop` | Graceful quit, then SIGTERM, then SIGKILL |
-| `godot_eval` | GDScript in the live game (`scene`, `tree`, `bridge` in scope) |
-| `godot_call` | Call a method on a node by path |
-| `godot_scene_tree` | Live tree with classes, paths, positions, rects |
-| `godot_node_get` | Read properties (or list them all) |
-| `godot_node_set` | Write properties with type coercion |
-| `godot_physics_raycast` | First hit in the 2D physics space |
-| `godot_physics_overlap` | Point/rect overlap query |
-| `godot_input` | Key, mouse button, mouse motion, touch |
-| `godot_profiler` | fps, frame times, nodes, objects, draw calls, video memory |
-| `godot_screenshot` | Real framebuffer PNG, region + nearest-neighbour upscale |
-| `godot_logs` | Tail stdout/stderr with a filter |
-| `godot_errors` | Grouped SCRIPT/SHADER/ERROR lines with locations and counts |
-| `godot_run_script` | Headless GDScript runner with `@@JSON@@` result parsing |
-| `godot_export_web` | Web export + artefact verification and `.pck` hash |
-| `godot_docs` | ClassDB lookup: properties, methods, signals, constants, enums |
+| `godot_help` | `tools`, `describe`, `api` (ClassDB lookup) |
+| `godot_health` | `check`, `install_bridge`, `uninstall_bridge` |
+| `godot_project` | `info`, `settings`, `autoloads`, `uid`, `search`, `export_web` |
+| `godot_run` | `start`, `stop`, `status`, `script` (headless GDScript with `@@JSON@@`) |
+| `godot_logs` | `tail`, `errors` (grouped, with locations and repeat counts) |
+| `godot_view` | `screenshot` (region, nearest-neighbour upscale) |
+| `godot_scene` | `tree`, `get`, `set`, `call`, `eval`, `find` |
+| `godot_debug` | `profiler` |
+| `godot_input` | `key`, `mouse`, `touch` |
+| `godot_physics` | `raycast`, `overlap` |
 
-The inherited editor toolset (`launch_editor`, `run_project`, `get_debug_output`,
-`stop_project`, `get_godot_version`, `list_projects`, `get_project_info`,
-`create_scene`, `add_node`, `load_sprite`, `export_mesh_library`, `save_scene`,
-`get_uid`, `update_project_uids`) stays available unchanged.
+31 actions, no editor-authoring surface. The 14 inherited editor tools
+(`launch_editor`, `create_scene`, `add_node`, `load_sprite`, `export_mesh_library`,
+`save_scene`, `get_uid`, `update_project_uids`, …) were removed in 0.1.0: they
+duplicated the runtime tools and turned the server into a worse scene builder than
+the editor itself.
 
-Full reference with arguments: [`docs/TOOLS.md`](docs/TOOLS.md).
+Full reference with arguments: [`docs/TOOLS.md`](docs/TOOLS.md), or
+`godot_help action=describe tool=godot_scene action_name=find`.
 
 ---
 
@@ -308,12 +306,12 @@ src/
   index.ts              stdio entry
   server.ts             one MCP Server, two toolsets, one dispatch table
   godot.ts              binary discovery + CLI runner
-  legacy/server.ts      vendored editor toolset (MIT, Coding-Solo/godot-mcp)
   runtime/
     client.ts           newline-JSON TCP client
     session.ts          process lifecycle, log ring, GL fallback, error grouping
     installer.ts        addon copy + autoload editing
-    tools.ts            20 runtime tools
+    registry.ts         tool/action registry: schema, dispatch, help
+  runtime/tools/        one module per domain (run, scene, view, logs, …)
   scripts/
     godot_operations.gd upstream scene operations
     docs.gd             ClassDB dump
@@ -345,10 +343,10 @@ the first rendered frame — a count of `75x` over one run means the error happe
 per frame, not 75 separate bugs.
 
 **Is this a fork of `godot-mcp`?**
-The 14 editor tools are vendored from
+The editor toolset of 0.0.x was vendored from
 [Coding-Solo/godot-mcp](https://github.com/Coding-Solo/godot-mcp) (MIT, see
-credits). The runtime bridge, session layer, installer and the 20 runtime tools
-are new here.
+credits) and was removed in 0.1.0. The runtime bridge, session layer, installer,
+registry and every tool in this server are new here.
 
 **Can I use it in CI?**
 Yes: `headless: true` covers eval, tree, physics, input, profiler and

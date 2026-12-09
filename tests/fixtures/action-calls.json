@@ -1,179 +1,165 @@
 {
-  "$comment": "Coverage map for tests/integration/matrix.test.ts. Every tool advertised by tools/list must resolve to one entry here; flat tools use their tool name as key, composite tools use '<tool>.<action>'. After Phase 1 lands, add an 'aliases' entry such as \"godot_run.start\": \"godot_runtime_start\" so the existing args keep covering the migrated action. $PROJECT is replaced with the booted fixture directory.",
+  "$comment": "Coverage map for tests/integration/matrix.test.ts. Every action advertised by tools/list must have an entry here; keys are '<tool>.<action>'. $PROJECT is replaced with the booted fixture directory. An action without an entry fails the matrix ('tested = covered').",
   "aliases": {},
   "calls": {
-    "godot_runtime_stop": {
+    "godot_run.stop": {
       "order": 10,
       "args": {},
       "expect": "ok",
-      "note": "Stops the boot session so godot_runtime_start below is exercised for real, not as an already-running error."
+      "note": "Stops any leftover session so godot_run.start is exercised for real."
     },
-    "godot_runtime_start": {
+    "godot_run.start": {
       "order": 20,
       "args": { "projectPath": "$PROJECT", "headless": true, "timeoutSec": 60 },
       "expect": "ok"
     },
-    "godot_install_bridge": {
+    "godot_health.install_bridge": {
       "order": 30,
+      "args": { "projectPath": "$PROJECT" },
+      "expect": "ok",
+      "note": "Idempotent: start already installed it."
+    },
+    "godot_health.check": {
+      "order": 35,
       "args": { "projectPath": "$PROJECT" },
       "expect": "ok"
     },
-    "godot_runtime_status": {
+    "godot_run.status": {
       "order": 40,
       "args": {},
       "expect": "ok"
     },
-    "godot_eval": {
+    "godot_scene.eval": {
       "order": 50,
       "args": { "mode": "expr", "code": "scene.hp" },
       "expect": "ok"
     },
-    "godot_call": {
+    "godot_scene.call": {
       "order": 60,
       "args": { "path": ".", "method": "take_hit", "args": [1.5] },
       "expect": "ok"
     },
-    "godot_scene_tree": {
+    "godot_scene.tree": {
       "order": 70,
       "args": { "maxDepth": 2 },
       "expect": "ok"
     },
-    "godot_node_get": {
+    "godot_scene.get": {
       "order": 80,
       "args": { "path": ".", "props": ["hp"] },
       "expect": "ok"
     },
-    "godot_node_set": {
+    "godot_scene.set": {
       "order": 90,
       "args": { "path": ".", "props": { "hp": 42 } },
       "expect": "ok"
     },
-    "godot_physics_raycast": {
+    "godot_scene.find": {
+      "order": 95,
+      "args": { "by": "name", "pattern": "*" },
+      "expect": "ok"
+    },
+    "godot_physics.raycast": {
       "order": 100,
       "args": { "from": [60, 90], "to": [240, 90], "mask": 2 },
       "expect": "ok"
     },
-    "godot_physics_overlap": {
+    "godot_physics.overlap": {
       "order": 110,
       "args": { "mode": "rect", "position": [160, 90], "size": [30, 30], "mask": 2 },
       "expect": "ok"
     },
-    "godot_input": {
+    "godot_input.key": {
       "order": 120,
-      "args": { "type": "key", "keycode": 32, "pressed": true },
+      "args": { "keycode": 32, "pressed": true },
       "expect": "ok"
     },
-    "godot_profiler": {
+    "godot_input.mouse": {
+      "order": 122,
+      "args": { "mode": "move", "relative": [4, 0] },
+      "expect": "ok"
+    },
+    "godot_input.touch": {
+      "order": 124,
+      "args": { "position": [160, 90], "pressed": true },
+      "expect": "ok"
+    },
+    "godot_debug.profiler": {
       "order": 130,
       "args": {},
       "expect": "ok"
     },
-    "godot_screenshot": {
+    "godot_view.screenshot": {
       "order": 140,
       "args": {},
-      "expect": { "error": "headless" },
+      "expect": { "error": "headless|render" },
       "note": "The matrix boots headless; the pixel path lives in bridge.test.ts behind GODOT_RENDER_TEST=1."
     },
-    "godot_logs": {
+    "godot_logs.tail": {
       "order": 150,
       "args": { "tail": 5 },
       "expect": "ok"
     },
-    "godot_errors": {
+    "godot_logs.errors": {
       "order": 160,
       "args": {},
       "expect": "ok"
     },
-    "godot_run_script": {
+    "godot_project.info": {
+      "order": 170,
+      "args": { "projectPath": "$PROJECT" },
+      "expect": "ok"
+    },
+    "godot_project.settings": {
+      "order": 172,
+      "args": { "projectPath": "$PROJECT" },
+      "expect": "ok"
+    },
+    "godot_project.autoloads": {
+      "order": 174,
+      "args": { "projectPath": "$PROJECT" },
+      "expect": "ok"
+    },
+    "godot_project.uid": {
+      "order": 176,
+      "args": { "projectPath": "$PROJECT", "file": "probe.gd" },
+      "expect": "ok",
+      "note": "A missing .uid file is a valid answer (uid: null), not an error."
+    },
+    "godot_project.search": {
+      "order": 178,
+      "args": { "projectPath": "$PROJECT", "pattern": "hp", "limit": 5 },
+      "expect": "ok"
+    },
+    "godot_run.script": {
       "order": 200,
       "args": { "projectPath": "$PROJECT", "scriptPath": "$PROJECT/run_test.gd" },
       "expect": "ok",
       "payloadOk": true
     },
-    "godot_export_web": {
+    "godot_project.export_web": {
       "order": 210,
       "args": { "projectPath": "$PROJECT" },
       "expect": "ok",
       "payloadOk": false,
       "note": "The fixture ships no export_presets.cfg: the MCP call succeeds and its payload documents ok:false."
     },
-    "godot_docs": {
+    "godot_help.tools": {
       "order": 220,
+      "args": {},
+      "expect": "ok"
+    },
+    "godot_help.describe": {
+      "order": 222,
+      "args": { "tool": "godot_scene", "action_name": "eval" },
+      "expect": "ok"
+    },
+    "godot_help.api": {
+      "order": 224,
       "args": { "className": "Node2D", "member": "position" },
       "expect": "ok"
     },
-    "launch_editor": {
-      "order": 300,
-      "args": {},
-      "expect": { "error": "Project path is required" },
-      "note": "GUI spawns stay out of a smoke matrix; this exercises validation only. The tool is dropped in 0.1.0."
-    },
-    "run_project": {
-      "order": 310,
-      "args": {},
-      "expect": { "error": "Project path is required" }
-    },
-    "get_debug_output": {
-      "order": 320,
-      "args": {},
-      "expect": { "error": "No active Godot process" }
-    },
-    "stop_project": {
-      "order": 330,
-      "args": {},
-      "expect": { "error": "No active Godot process" }
-    },
-    "get_godot_version": {
-      "order": 340,
-      "args": {},
-      "expect": "ok"
-    },
-    "list_projects": {
-      "order": 350,
-      "args": { "directory": "$PROJECT" },
-      "expect": "ok"
-    },
-    "get_project_info": {
-      "order": 360,
-      "args": { "projectPath": "$PROJECT" },
-      "expect": "ok"
-    },
-    "create_scene": {
-      "order": 370,
-      "args": {},
-      "expect": { "error": "Project path and scene path are required" }
-    },
-    "add_node": {
-      "order": 380,
-      "args": {},
-      "expect": { "error": "Missing required parameters" }
-    },
-    "load_sprite": {
-      "order": 390,
-      "args": {},
-      "expect": { "error": "Missing required parameters" }
-    },
-    "export_mesh_library": {
-      "order": 400,
-      "args": {},
-      "expect": { "error": "Missing required parameters" }
-    },
-    "save_scene": {
-      "order": 410,
-      "args": {},
-      "expect": { "error": "Missing required parameters" }
-    },
-    "get_uid": {
-      "order": 420,
-      "args": {},
-      "expect": { "error": "Missing required parameters" }
-    },
-    "update_project_uids": {
-      "order": 430,
-      "args": {},
-      "expect": { "error": "Project path is required" }
-    },
-    "godot_uninstall_bridge": {
+    "godot_health.uninstall_bridge": {
       "order": 900,
       "args": { "projectPath": "$PROJECT" },
       "expect": "ok",

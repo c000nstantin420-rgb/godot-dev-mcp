@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.1.0 — lean surface
+
+- **Breaking:** the 14 inherited editor tools are gone. `launch_editor`,
+  `run_project`, `stop_project`, `get_debug_output`, `get_godot_version`,
+  `get_project_info`, `list_projects`, `create_scene`, `add_node`, `load_sprite`,
+  `export_mesh_library`, `save_scene`, `get_uid` and `update_project_uids` were
+  either duplicated by runtime tools or were scene authoring.
+- **Breaking:** 34 flat tools became 10 composite tools with an `action` enum:
+  `godot_help`, `godot_health`, `godot_project`, `godot_run`, `godot_logs`,
+  `godot_view`, `godot_scene`, `godot_debug`, `godot_input`, `godot_physics`.
+- New `godot_help` (`tools`/`describe`/`api`) and `godot_health`
+  (`check`/`install_bridge`/`uninstall_bridge`).
+- New read-only project actions: `info`, `settings`, `autoloads`, `uid`, `search`.
+- New `godot_scene find` (by class/group/script/name).
+- `godot_input` speaks in actions (`key`/`mouse`/`touch`) instead of a `type` field.
+- Tests: a 2D **and** a 3D fixture, a matrix that fails when any advertised action
+  has no recorded call, a golden surface snapshot, and a CI job that runs the
+  integration suite against a real headless Godot.
+
 ## 0.0.4 — discoverable
 
 - `godot_export_web` warns when the dev bridge is still installed in the project:

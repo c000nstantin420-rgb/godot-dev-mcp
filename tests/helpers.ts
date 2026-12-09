@@ -76,12 +76,12 @@ export async function bootFixture(
   const { client, close } = await connect();
   const headless = options.headless ?? !renderRequested();
   const shutdown = async () => {
-    await callTool(client, 'godot_runtime_stop', {}).catch(() => undefined);
+    await callTool(client, 'godot_run', { action: 'stop' }).catch(() => undefined);
     await close();
     project.cleanup();
   };
   try {
-    const install = await callTool(client, 'godot_install_bridge', { projectPath: project.dir });
+    const install = await callTool(client, 'godot_health', { action: 'install_bridge', projectPath: project.dir });
     if (!install.ok) throw new Error(`install bridge failed: ${install.text}`);
     const args: Record<string, unknown> = {
       projectPath: project.dir,
@@ -96,7 +96,7 @@ export async function bootFixture(
         LIBGL_ALWAYS_SOFTWARE: '1',
       };
     }
-    const start = await callTool(client, 'godot_runtime_start', args);
+    const start = await callTool(client, 'godot_run', { action: 'start', ...args });
     if (!start.ok) throw new Error(`runtime start failed: ${start.text}`);
     return { dir: project.dir, name, client, headless, close: shutdown };
   } catch (error) {

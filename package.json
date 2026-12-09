@@ -49,6 +49,7 @@
   "scripts": {
     "clean": "node scripts/clean.js",
     "build": "npm run clean && tsc && node scripts/build.js",
+    "docs": "node scripts/gen-docs.mjs",
     "start": "node build/src/index.js",
     "test": "npm run build && node --test build/tests/unit/*.test.js",
     "test:integration": "npm run build && node --test build/tests/integration/*.test.js",

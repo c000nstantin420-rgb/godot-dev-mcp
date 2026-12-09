@@ -1,200 +1,114 @@
 {
   "tools": [
     {
-      "name": "add_node",
+      "name": "godot_debug",
       "required": [
-        "nodeName",
-        "nodeType",
-        "projectPath",
-        "scenePath"
+        "action"
+      ],
+      "actions": [
+        "profiler"
       ]
     },
     {
-      "name": "create_scene",
+      "name": "godot_health",
       "required": [
-        "projectPath",
-        "scenePath"
+        "action"
+      ],
+      "actions": [
+        "check",
+        "install_bridge",
+        "uninstall_bridge"
       ]
     },
     {
-      "name": "export_mesh_library",
+      "name": "godot_help",
       "required": [
-        "outputPath",
-        "projectPath",
-        "scenePath"
-      ]
-    },
-    {
-      "name": "get_debug_output",
-      "required": []
-    },
-    {
-      "name": "get_godot_version",
-      "required": []
-    },
-    {
-      "name": "get_project_info",
-      "required": [
-        "projectPath"
-      ]
-    },
-    {
-      "name": "get_uid",
-      "required": [
-        "filePath",
-        "projectPath"
-      ]
-    },
-    {
-      "name": "godot_call",
-      "required": [
-        "method",
-        "path"
-      ]
-    },
-    {
-      "name": "godot_docs",
-      "required": [
-        "className"
-      ]
-    },
-    {
-      "name": "godot_errors",
-      "required": []
-    },
-    {
-      "name": "godot_eval",
-      "required": [
-        "code"
-      ]
-    },
-    {
-      "name": "godot_export_web",
-      "required": [
-        "projectPath"
+        "action"
+      ],
+      "actions": [
+        "tools",
+        "describe",
+        "api"
       ]
     },
     {
       "name": "godot_input",
       "required": [
-        "type"
-      ]
-    },
-    {
-      "name": "godot_install_bridge",
-      "required": [
-        "projectPath"
+        "action"
+      ],
+      "actions": [
+        "key",
+        "mouse",
+        "touch"
       ]
     },
     {
       "name": "godot_logs",
-      "required": []
-    },
-    {
-      "name": "godot_node_get",
       "required": [
-        "path"
+        "action"
+      ],
+      "actions": [
+        "tail",
+        "errors"
       ]
     },
     {
-      "name": "godot_node_set",
+      "name": "godot_physics",
       "required": [
-        "path",
-        "props"
+        "action"
+      ],
+      "actions": [
+        "raycast",
+        "overlap"
       ]
     },
     {
-      "name": "godot_physics_overlap",
-      "required": []
-    },
-    {
-      "name": "godot_physics_raycast",
+      "name": "godot_project",
       "required": [
-        "from",
-        "to"
+        "action"
+      ],
+      "actions": [
+        "info",
+        "settings",
+        "autoloads",
+        "uid",
+        "search",
+        "export_web"
       ]
     },
     {
-      "name": "godot_profiler",
-      "required": []
-    },
-    {
-      "name": "godot_run_script",
+      "name": "godot_run",
       "required": [
-        "projectPath",
-        "scriptPath"
+        "action"
+      ],
+      "actions": [
+        "start",
+        "stop",
+        "status",
+        "script"
       ]
     },
     {
-      "name": "godot_runtime_start",
+      "name": "godot_scene",
       "required": [
-        "projectPath"
+        "action"
+      ],
+      "actions": [
+        "tree",
+        "get",
+        "set",
+        "call",
+        "eval",
+        "find"
       ]
     },
     {
-      "name": "godot_runtime_status",
-      "required": []
-    },
-    {
-      "name": "godot_runtime_stop",
-      "required": []
-    },
-    {
-      "name": "godot_scene_tree",
-      "required": []
-    },
-    {
-      "name": "godot_screenshot",
-      "required": []
-    },
-    {
-      "name": "godot_uninstall_bridge",
+      "name": "godot_view",
       "required": [
-        "projectPath"
-      ]
-    },
-    {
-      "name": "launch_editor",
-      "required": [
-        "projectPath"
-      ]
-    },
-    {
-      "name": "list_projects",
-      "required": [
-        "directory"
-      ]
-    },
-    {
-      "name": "load_sprite",
-      "required": [
-        "nodePath",
-        "projectPath",
-        "scenePath",
-        "texturePath"
-      ]
-    },
-    {
-      "name": "run_project",
-      "required": [
-        "projectPath"
-      ]
-    },
-    {
-      "name": "save_scene",
-      "required": [
-        "projectPath",
-        "scenePath"
-      ]
-    },
-    {
-      "name": "stop_project",
-      "required": []
-    },
-    {
-      "name": "update_project_uids",
-      "required": [
-        "projectPath"
+        "action"
+      ],
+      "actions": [
+        "screenshot"
       ]
     }
   ]

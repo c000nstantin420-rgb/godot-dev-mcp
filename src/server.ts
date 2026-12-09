@@ -1,6 +1,8 @@
 /**
- * Composite MCP server: the vendored editor/project toolset plus the runtime
- * bridge toolset, behind one `Server` instance and one dispatch table.
+ * MCP server wiring: one `Server`, one registry, one dispatch path.
+ *
+ * The registry owns the surface (see runtime/tools/index.ts); this file only
+ * connects it to the protocol and keeps the version honest.
  */
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import {
@@ -9,9 +11,9 @@ import {
   ListToolsRequestSchema,
   McpError,
 } from '@modelcontextprotocol/sdk/types.js';
-import { LegacyGodotServer } from './legacy/server.js';
-import { RuntimeTools } from './runtime/tools.js';
 import { RuntimeSession } from './runtime/session.js';
+import { createRegistry } from './runtime/tools/index.js';
+import { fail, ToolError } from './runtime/registry.js';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -38,33 +40,30 @@ export interface ServerOptions {
 }
 
 export function createServer(options: ServerOptions = {}) {
-  const legacy = new LegacyGodotServer({
-    godotPath: options.godotPath,
-    debugMode: options.debugMode ?? process.env.DEBUG === 'true',
-  } as any);
   const session = new RuntimeSession(options.logCapacity ?? 2000);
-  const runtime = new RuntimeTools(session);
+  const registry = createRegistry(session);
 
   const server = new Server(
     { name: 'godot-dev-mcp', version: packageVersion() },
     { capabilities: { tools: {} } },
   );
 
-  server.setRequestHandler(ListToolsRequestSchema, async () => ({
-    tools: [...legacy.listTools(), ...runtime.listTools()],
-  }));
+  server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: registry.listTools() }));
 
   server.setRequestHandler(CallToolRequestSchema, async (request) => {
     const name = request.params.name;
-    const args = (request.params.arguments ?? {}) as Record<string, unknown>;
-    // Runtime tools first: their names are namespaced and they never need the
-    // editor-side path validation.
-    const runtimeResult = await runtime.callTool(name, args);
-    if (runtimeResult) return runtimeResult;
-    const legacyResult = await legacy.callTool(name, args);
-    if (legacyResult) return legacyResult;
-    throw new McpError(ErrorCode.MethodNotFound, `Unknown tool: ${name}`);
+    const args = (request.params.arguments ?? {}) as Record<string, any>;
+    try {
+      return await registry.call(name, args);
+    } catch (error: any) {
+      // Unknown tool/action and bridge failures are tool errors, not protocol
+      // errors: the agent should see the message and the valid alternatives.
+      if (error instanceof ToolError) return fail(error.message, error.payload);
+      return fail(error?.message ?? String(error));
+    }
   });
 
-  return { server, session, legacy, runtime };
+  return { server, session, registry };
 }
+
+export { McpError, ErrorCode };

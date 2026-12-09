@@ -46,7 +46,10 @@ test('tool matrix: every advertised tool/action has a recorded call', { skip: !g
       }
       await t.test(target.key, { timeout: 120_000 }, async () => {
         attempted += 1;
+        // The map is keyed `<tool>.<action>`; the action itself is injected here
+        // so an entry only has to record the arguments.
         const args = substituteArgs(entry.args ?? {}, vars) as Record<string, unknown>;
+        if (target.action) args.action = target.action;
         const result = await callTool(project.client, target.tool, args);
         const expectation = entry.expect ?? 'ok';
         if (expectation === 'ok') {
