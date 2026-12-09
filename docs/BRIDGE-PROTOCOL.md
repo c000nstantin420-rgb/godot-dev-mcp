@@ -155,6 +155,39 @@ Returns the bridge's own command log (`{ "cmd", "t", "meta" }`). Script/shader
 errors are parsed by the **client** from the process output, because the engine
 writes them to stdout/stderr.
 
+### `wait` / `node_exists` / `await_signal`
+
+The waiting primitives behind `godot_test`:
+
+```json
+{"cmd":"wait","ms":250}                       -> {"ok":true,"waited_ms":251,"frames":15}
+{"cmd":"node_exists","path":"Hurtbox"}        -> {"ok":true,"exists":true,"path":"Hurtbox","name":"Hurtbox","class":"Area2D"}
+{"cmd":"await_signal","path":".","signal":"touched","timeoutMs":5000}
+   -> {"ok":true,"emitted":true,"timed_out":false,"elapsed_ms":812,"disconnected":false}
+```
+
+`await_signal` connects a one-shot probe before it starts waiting, polls process
+frames until the signal fires or the deadline passes, and disconnects the probe
+itself. A missing node or an unknown signal name is an error, not a timeout.
+
+### `pixel` / `image_diff`
+
+The visual-regression primitives behind `godot_view`. Both need a framebuffer;
+`pixel` refuses a headless run instead of returning black.
+
+```json
+{"cmd":"pixel","x":4,"y":4}
+   -> {"ok":true,"x":4,"y":4,"size":[320,180],"color":[0.09,0.1,0.13,1.0],"hex":"#171a21ff"}
+
+{"cmd":"image_diff","baseline":"/tmp/a.png","current":"/tmp/b.png","tolerance":0.002,"diffPath":"/tmp/a.diff.png"}
+   -> {"ok":true,"pass":false,"total":57600,"mismatched":57123,"ratio":0.99,"max_delta":0.9,
+       "bbox":[0,0,320,180],"diff_path":"/tmp/a.diff.png"}
+```
+
+Sizes must match: a size mismatch is reported as `pass:false, size_mismatch:true`
+rather than resampled. The diff image is grey at 35 % brightness with changed
+pixels in red.
+
 ### `quit`
 Answers, then quits the game on the next frame.
 

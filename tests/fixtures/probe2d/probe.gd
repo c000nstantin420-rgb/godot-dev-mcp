@@ -1,6 +1,8 @@
 extends Node2D
 ## Fixture body: known position, a hurtbox area and a counter the tests can read.
 
+signal touched(amount: float)
+
 var hp := 42.0
 var hits := 0
 var key_events := 0
@@ -30,4 +32,5 @@ func _input(event: InputEvent) -> void:
 func take_hit(amount: float) -> float:
 	hits += 1
 	hp -= amount
+	touched.emit(amount)
 	return hp

@@ -130,12 +130,27 @@
       ]
     },
     {
+      "name": "godot_test",
+      "required": [
+        "action"
+      ],
+      "actions": [
+        "wait",
+        "wait_for_node",
+        "wait_for_signal",
+        "expect",
+        "expect_no_errors"
+      ]
+    },
+    {
       "name": "godot_view",
       "required": [
         "action"
       ],
       "actions": [
-        "screenshot"
+        "screenshot",
+        "pixel",
+        "diff"
       ]
     }
   ]

@@ -496,7 +496,7 @@ function valueOf(node: SceneNode, prop: string, values: Record<string, Record<st
   return value === undefined ? null : value;
 }
 
-function compareValues(actual: unknown, op: QueryOperator, expected: QueryValue): { ok: boolean; error?: string } {
+export function compareValues(actual: unknown, op: QueryOperator, expected: QueryValue): { ok: boolean; error?: string } {
   const value = actual === undefined ? null : actual;
   switch (op) {
     case '==':

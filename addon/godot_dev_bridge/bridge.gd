@@ -150,6 +150,16 @@ func _dispatch(line: String) -> Dictionary:
 			result = _cmd_watch_signal_read(req)
 		"watch_signal_stop":
 			result = _cmd_watch_signal_stop(req)
+		"wait":
+			result = await _cmd_wait(req)
+		"node_exists":
+			result = _cmd_node_exists(req)
+		"await_signal":
+			result = await _cmd_await_signal(req)
+		"pixel":
+			result = _cmd_pixel(req)
+		"image_diff":
+			result = _cmd_image_diff(req)
 		"errors":
 			result = {"ok": true, "log": _log}
 		"screenshot":
@@ -757,3 +767,143 @@ func _log_event(cmd: String, meta: Dictionary) -> void:
 	_log.append({"t": Time.get_ticks_msec(), "cmd": cmd, "meta": meta})
 	if _log.size() > _log_cap:
 		_log.pop_front()
+
+# --- test pack: waiting, existence, pixels, image diff -----------------------
+
+var _probe := {"emitted": false, "at": 0}
+
+
+## Signals pass their arguments to the callable, so the probe declares four
+## optional ones: enough for every signal Godot ships, and a signal with more
+## than four arguments still connects because the extras go into `_rest`.
+func _signal_probe(_a = null, _b = null, _c = null, _d = null) -> void:
+	_probe["emitted"] = true
+	_probe["at"] = Time.get_ticks_msec()
+
+
+func _cmd_wait(req: Dictionary) -> Dictionary:
+	var ms := clampi(int(req.get("ms", 0)), 0, 600000)
+	var start := Time.get_ticks_msec()
+	var frames := _frames
+	var deadline := start + ms
+	while Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+	return {"ok": true, "waited_ms": Time.get_ticks_msec() - start, "frames": _frames - frames}
+
+
+func _cmd_node_exists(req: Dictionary) -> Dictionary:
+	var path := str(req.get("path", ""))
+	var node := _node_at(path)
+	if node == null:
+		return {"ok": true, "exists": false, "path": path}
+	return {"ok": true, "exists": true, "path": str(get_path_to(node)), "name": node.name, "class": node.get_class()}
+
+
+func _cmd_await_signal(req: Dictionary) -> Dictionary:
+	var path := str(req.get("path", ""))
+	var signal_name := str(req.get("signal", ""))
+	var node := _node_at(path)
+	if node == null:
+		return {"ok": false, "error": "node not found: %s" % path}
+	if not node.has_signal(signal_name):
+		return {"ok": false, "error": "node %s has no signal %s" % [path, signal_name]}
+	var timeout_ms := clampi(int(req.get("timeoutMs", 5000)), 1, 600000)
+	var start := Time.get_ticks_msec()
+	var deadline := start + timeout_ms
+	_probe = {"emitted": false, "at": 0}
+	node.connect(signal_name, _signal_probe, CONNECT_ONE_SHOT)
+	var disconnected := false
+	while not _probe["emitted"] and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+	if node.is_connected(signal_name, _signal_probe):
+		node.disconnect(signal_name, _signal_probe)
+		disconnected = true
+	var emitted: bool = _probe["emitted"]
+	return {
+		"ok": true,
+		"emitted": emitted,
+		"timed_out": not emitted,
+		"elapsed_ms": (int(_probe["at"]) - start) if emitted else (Time.get_ticks_msec() - start),
+		"disconnected": disconnected,
+	}
+
+
+func _cmd_pixel(req: Dictionary) -> Dictionary:
+	if DisplayServer.get_name() == "headless":
+		return {"ok": false, "error": "headless run has no framebuffer: start without headless to read pixels"}
+	var image := get_viewport().get_texture().get_image()
+	var x := clampi(int(req.get("x", 0)), 0, image.get_width() - 1)
+	var y := clampi(int(req.get("y", 0)), 0, image.get_height() - 1)
+	var colour := image.get_pixel(x, y)
+	return {
+		"ok": true,
+		"x": x, "y": y,
+		"size": [image.get_width(), image.get_height()],
+		"color": [colour.r, colour.g, colour.b, colour.a],
+		"hex": "#%s" % colour.to_html(false),
+	}
+
+
+func _cmd_image_diff(req: Dictionary) -> Dictionary:
+	var baseline_path := str(req.get("baseline", ""))
+	var current_path := str(req.get("current", ""))
+	if baseline_path == "" or current_path == "":
+		return {"ok": false, "error": "baseline and current paths are required"}
+	var a := Image.load_from_file(baseline_path)
+	var b := Image.load_from_file(current_path)
+	if a == null:
+		return {"ok": false, "error": "cannot read baseline image: %s" % baseline_path}
+	if b == null:
+		return {"ok": false, "error": "cannot read current image: %s" % current_path}
+	if a.get_width() != b.get_width() or a.get_height() != b.get_height():
+		return {
+			"ok": true, "pass": false, "size_mismatch": true,
+			"baseline_size": [a.get_width(), a.get_height()],
+			"current_size": [b.get_width(), b.get_height()],
+			"tolerance": float(req.get("tolerance", 0.002)),
+		}
+	var tolerance := clampf(float(req.get("tolerance", 0.002)), 0.0, 1.0)
+	var width := a.get_width()
+	var height := a.get_height()
+	var diff := Image.create(width, height, false, Image.FORMAT_RGBA8) if bool(req.get("writeDiff", true)) else null
+	var mismatched := 0
+	var max_delta := 0.0
+	var min_x := width
+	var min_y := height
+	var max_x := -1
+	var max_y := -1
+	for y in height:
+		for x in width:
+			var pa := a.get_pixel(x, y)
+			var pb := b.get_pixel(x, y)
+			var delta: float = max(absf(pa.r - pb.r), max(absf(pa.g - pb.g), max(absf(pa.b - pb.b), absf(pa.a - pb.a))))
+			max_delta = maxf(max_delta, delta)
+			if delta > tolerance:
+				mismatched += 1
+				min_x = mini(min_x, x)
+				min_y = mini(min_y, y)
+				max_x = maxi(max_x, x)
+				max_y = maxi(max_y, y)
+				if diff != null:
+					diff.set_pixel(x, y, Color(1.0, 0.1, 0.1, 1.0))
+			elif diff != null:
+				var grey := (pa.r + pa.g + pa.b) / 3.0
+				diff.set_pixel(x, y, Color(grey * 0.35, grey * 0.35, grey * 0.35, 1.0))
+	var total := width * height
+	var diff_path := ""
+	if diff != null:
+		diff_path = str(req.get("diffPath", baseline_path + ".diff.png"))
+		var saved := diff.save_png(diff_path)
+		if saved != OK:
+			return {"ok": false, "error": "cannot write diff image: %s (error %d)" % [diff_path, saved]}
+	return {
+		"ok": true,
+		"pass": float(mismatched) / float(total) <= tolerance,
+		"total": total,
+		"mismatched": mismatched,
+		"ratio": float(mismatched) / float(total),
+		"max_delta": max_delta,
+		"tolerance": tolerance,
+		"bbox": [] if max_x < 0 else [min_x, min_y, max_x - min_x + 1, max_y - min_y + 1],
+		"diff_path": diff_path,
+	}

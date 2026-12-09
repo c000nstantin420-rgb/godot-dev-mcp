@@ -238,6 +238,28 @@
       },
       "note": "The matrix boots headless; the pixel path lives in bridge.test.ts behind GODOT_RENDER_TEST=1."
     },
+    "godot_view.pixel": {
+      "order": 142,
+      "args": {
+        "x": 4,
+        "y": 4
+      },
+      "expect": {
+        "error": "headless|framebuffer"
+      },
+      "note": "The matrix runs headless; the pixel path is covered by tests/integration/test-pack.test.ts with a real framebuffer."
+    },
+    "godot_view.diff": {
+      "order": 144,
+      "args": {
+        "baseline": "$PROJECT/missing-a.png",
+        "current": "$PROJECT/missing-b.png"
+      },
+      "expect": {
+        "error": "no such image"
+      },
+      "note": "Validation path only: the real diff needs two rendered frames (test-pack, GODOT_RENDER_TEST=1)."
+    },
     "godot_logs.tail": {
       "order": 150,
       "args": {
@@ -393,6 +415,48 @@
     "godot_debug.resume": {
       "order": 314,
       "args": {},
+      "expect": "ok"
+    },
+    "godot_test.wait": {
+      "order": 320,
+      "args": {
+        "ms": 40
+      },
+      "expect": "ok"
+    },
+    "godot_test.wait_for_node": {
+      "order": 322,
+      "args": {
+        "path": "Hurtbox",
+        "timeoutMs": 2000,
+        "pollMs": 50
+      },
+      "expect": "ok"
+    },
+    "godot_test.wait_for_signal": {
+      "order": 324,
+      "args": {
+        "path": ".",
+        "signal": "touched",
+        "timeoutMs": 150
+      },
+      "expect": "ok",
+      "note": "Nothing emits it here, so a clean timedOut is the expected answer."
+    },
+    "godot_test.expect": {
+      "order": 326,
+      "args": {
+        "prop": "hp",
+        "op": ">",
+        "value": 0
+      },
+      "expect": "ok"
+    },
+    "godot_test.expect_no_errors": {
+      "order": 328,
+      "args": {
+        "ignore": "llvmpipe|GLX"
+      },
       "expect": "ok"
     },
     "godot_health.uninstall_bridge": {

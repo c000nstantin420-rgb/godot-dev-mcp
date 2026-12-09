@@ -2,6 +2,12 @@
 
 ## 0.1.0 — lean surface
 
+- New `godot_test`: `wait`, `wait_for_node`, `wait_for_signal`, `expect`,
+  `expect_no_errors` — waiting with deadlines and assertions that return `pass`
+  instead of throwing.
+- `godot_view` gains `pixel` (one framebuffer pixel) and `diff` (visual
+  regression with ratio, max delta, bounding box and a red-on-grey diff image).
+
 - New `godot_code`: diagnostics, symbols, definition, references, hover and
   rename from Godot's own GDScript language server (started headless on demand,
   kept warm, stopped explicitly). Real semantic errors, not regex guesses.

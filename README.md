@@ -4,7 +4,7 @@
 [![license](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D18-3c873a?style=flat-square)](https://nodejs.org)
 [![godot](https://img.shields.io/badge/godot-4.x-478cbf?style=flat-square)](https://godotengine.org)
-[![tests](https://img.shields.io/badge/tests-167%20passing-brightgreen?style=flat-square)](tests)
+[![tests](https://img.shields.io/badge/tests-178%20passing-brightgreen?style=flat-square)](tests)
 
 ![what an agent does with a running game](docs/demo.png)
 
@@ -14,12 +14,12 @@ raycast the physics space, inject input, read the profiler, group engine errors 
 then edit and repeat without restarting anything.
 
 Works with any Godot 4 project and any MCP client: **Claude Code**, **Claude
-Desktop**, **Cursor**, **Cline**, **Zed**, or your own agent. Eleven composite
-tools, 50 actions, one server, zero project-specific code.
+Desktop**, **Cursor**, **Cline**, **Zed**, or your own agent. Twelve composite
+tools, 57 actions, one server, zero project-specific code.
 
 ```text
 10 tools, one per domain, each with an `action` enum
-50 actions, documented in-tool by godot_help
+57 actions, documented in-tool by godot_help
 0 editor-authoring tools: scenes and assets belong in the editor
 ```
 
@@ -193,14 +193,15 @@ because both are generated from the same registry.
 | `godot_project` | `info`, `settings`, `autoloads`, `uid`, `search`, `export_web` |
 | `godot_run` | `start`, `stop`, `status`, `script` (headless GDScript with `@@JSON@@`) |
 | `godot_logs` | `tail`, `errors` (grouped, with locations and repeat counts) |
-| `godot_view` | `screenshot` (region, nearest-neighbour upscale) |
+| `godot_view` | `screenshot`, `pixel`, `diff` (visual regression) |
 | `godot_scene` | `tree`, `get`, `set`, `call`, `eval`, `find` |
 | `godot_debug` | `profiler` |
 | `godot_input` | `key`, `mouse`, `touch` |
 | `godot_physics` | `raycast`, `overlap` |
 | `godot_code` | `diagnostics`, `symbols`, `definition`, `references`, `hover`, `rename`, `status`, `stop` |
+| `godot_test` | `wait`, `wait_for_node`, `wait_for_signal`, `expect`, `expect_no_errors` |
 
-50 actions, no editor-authoring surface. `godot_code` is the one tool that does not
+57 actions, no editor-authoring surface. `godot_code` is the one tool that does not
 talk to the running game: it starts Godot's own GDScript language server and
 answers with the editor's diagnostics, symbols and rename edits. The 14 inherited editor tools
 (`launch_editor`, `create_scene`, `add_node`, `load_sprite`, `export_mesh_library`,
