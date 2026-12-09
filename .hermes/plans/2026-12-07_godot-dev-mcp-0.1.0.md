@@ -107,11 +107,14 @@ part of the default surface.**
 |---|---|---|
 | 0 fixtures/harness/golden/CI | **done** (`0d2b3f8`…`62b2843`) | probe2d + probe3d boot, matrix gate, golden, CI job |
 | 1 delete legacy + registry | **done** (`dd6d0ed`) | 10 tools / 31 actions, unit 34/34, integration 52/52, render 53/53 |
-| 3 debug/pause/watch (agent D) | in flight | — |
-| 5 query/error-diff/logs (agent F) | in flight | — |
-| 2 LSP (`godot_code`) | next, by the orchestrator | — |
-| 4 QA pack (`godot_view`/`godot_test`) | next | — |
-| 6 skill/docs/release | after 2–5 | `npm run docs` already ships |
+| 3 debug/pause/watch | **done** (`0ab6f78`) | 20 subtests on 2D+3D, pause delta 0, half-speed ratio ±5 % |
+| 5 query/error-diff/logs | **done** (`0ab6f78`) | parser 19 unit tests, `nodes \| where hp < 50 \| set hp = 100` → changed 3 |
+| 2 LSP (`godot_code`) | **done** (`64b26af`) | real diagnostics on the exact line, rename dry/apply, 9 subtests |
+| 4 QA pack (`godot_view`/`godot_test`) | **done** (`4c45959`) | pixel, diff ratio > 0.5 on a real colour change, waits with deadlines |
+| 6 skill/docs/release | **done locally** | skill v1.1.0 + references/tools.md, `npm run docs`, CHANGELOG, 0.1.0 |
+
+**Final state:** 12 tools, 57 actions, unit 53/53, integration 126/126, render 131/131, matrix 57/57.
+**Open:** `git push` + tag `v0.1.0` (blocked in the unattended turn — needs the user), then Glama rescore / Docker rebuild in the Glama admin.
 
 ## 5. Phases and tasks
 
