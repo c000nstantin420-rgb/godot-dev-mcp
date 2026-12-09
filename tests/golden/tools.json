@@ -1,0 +1,201 @@
+{
+  "tools": [
+    {
+      "name": "add_node",
+      "required": [
+        "nodeName",
+        "nodeType",
+        "projectPath",
+        "scenePath"
+      ]
+    },
+    {
+      "name": "create_scene",
+      "required": [
+        "projectPath",
+        "scenePath"
+      ]
+    },
+    {
+      "name": "export_mesh_library",
+      "required": [
+        "outputPath",
+        "projectPath",
+        "scenePath"
+      ]
+    },
+    {
+      "name": "get_debug_output",
+      "required": []
+    },
+    {
+      "name": "get_godot_version",
+      "required": []
+    },
+    {
+      "name": "get_project_info",
+      "required": [
+        "projectPath"
+      ]
+    },
+    {
+      "name": "get_uid",
+      "required": [
+        "filePath",
+        "projectPath"
+      ]
+    },
+    {
+      "name": "godot_call",
+      "required": [
+        "method",
+        "path"
+      ]
+    },
+    {
+      "name": "godot_docs",
+      "required": [
+        "className"
+      ]
+    },
+    {
+      "name": "godot_errors",
+      "required": []
+    },
+    {
+      "name": "godot_eval",
+      "required": [
+        "code"
+      ]
+    },
+    {
+      "name": "godot_export_web",
+      "required": [
+        "projectPath"
+      ]
+    },
+    {
+      "name": "godot_input",
+      "required": [
+        "type"
+      ]
+    },
+    {
+      "name": "godot_install_bridge",
+      "required": [
+        "projectPath"
+      ]
+    },
+    {
+      "name": "godot_logs",
+      "required": []
+    },
+    {
+      "name": "godot_node_get",
+      "required": [
+        "path"
+      ]
+    },
+    {
+      "name": "godot_node_set",
+      "required": [
+        "path",
+        "props"
+      ]
+    },
+    {
+      "name": "godot_physics_overlap",
+      "required": []
+    },
+    {
+      "name": "godot_physics_raycast",
+      "required": [
+        "from",
+        "to"
+      ]
+    },
+    {
+      "name": "godot_profiler",
+      "required": []
+    },
+    {
+      "name": "godot_run_script",
+      "required": [
+        "projectPath",
+        "scriptPath"
+      ]
+    },
+    {
+      "name": "godot_runtime_start",
+      "required": [
+        "projectPath"
+      ]
+    },
+    {
+      "name": "godot_runtime_status",
+      "required": []
+    },
+    {
+      "name": "godot_runtime_stop",
+      "required": []
+    },
+    {
+      "name": "godot_scene_tree",
+      "required": []
+    },
+    {
+      "name": "godot_screenshot",
+      "required": []
+    },
+    {
+      "name": "godot_uninstall_bridge",
+      "required": [
+        "projectPath"
+      ]
+    },
+    {
+      "name": "launch_editor",
+      "required": [
+        "projectPath"
+      ]
+    },
+    {
+      "name": "list_projects",
+      "required": [
+        "directory"
+      ]
+    },
+    {
+      "name": "load_sprite",
+      "required": [
+        "nodePath",
+        "projectPath",
+        "scenePath",
+        "texturePath"
+      ]
+    },
+    {
+      "name": "run_project",
+      "required": [
+        "projectPath"
+      ]
+    },
+    {
+      "name": "save_scene",
+      "required": [
+        "projectPath",
+        "scenePath"
+      ]
+    },
+    {
+      "name": "stop_project",
+      "required": []
+    },
+    {
+      "name": "update_project_uids",
+      "required": [
+        "projectPath"
+      ]
+    }
+  ]
+}
