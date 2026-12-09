@@ -9,7 +9,7 @@ const godotAvailable = await hasGodot();
 const CALLS_FILE = join(ROOT, 'tests', 'fixtures', 'action-calls.json');
 
 test('tool matrix: every advertised tool/action has a recorded call', { skip: !godotAvailable, timeout: 300_000 }, async (t) => {
-  const project = await bootFixture('probe2d');
+  const project = await bootFixture('probe2d', { headless: true });
   try {
     const listed = await project.client.listTools();
     const calls = JSON.parse(readFileSync(CALLS_FILE, 'utf8')) as ActionCalls;
@@ -35,7 +35,7 @@ test('tool matrix: every advertised tool/action has a recorded call', { skip: !g
 
     const vars = { PROJECT: project.dir };
     const ordered = [...targets].sort((a, b) => (a.entry?.order ?? 100) - (b.entry?.order ?? 100));
-    let ran = 0;
+    let attempted = 0;
     let skipped = 0;
     for (const target of ordered) {
       const entry = target.entry!;
@@ -45,6 +45,7 @@ test('tool matrix: every advertised tool/action has a recorded call', { skip: !g
         continue;
       }
       await t.test(target.key, { timeout: 120_000 }, async () => {
+        attempted += 1;
         const args = substituteArgs(entry.args ?? {}, vars) as Record<string, unknown>;
         const result = await callTool(project.client, target.tool, args);
         const expectation = entry.expect ?? 'ok';
@@ -58,13 +59,12 @@ test('tool matrix: every advertised tool/action has a recorded call', { skip: !g
         if (typeof entry.payloadOk === 'boolean' && result.data && typeof result.data === 'object') {
           assert.equal(result.data.ok, entry.payloadOk, `${target.key} payload.ok: ${result.text.slice(0, 3000)}`);
         }
-        ran += 1;
       });
     }
 
-    t.diagnostic(`matrix: ${ran} tool call(s) ran, ${skipped} render-only skipped, ${targets.length} advertised target(s)`);
-    assert.equal(ran + skipped, targets.length, 'every advertised target was either called or documented as render-only');
-    assert.ok(ran > 0, 'the matrix must call at least one tool');
+    t.diagnostic(`matrix: ${attempted} tool call(s) attempted, ${skipped} render-only skipped, ${targets.length} advertised target(s)`);
+    assert.equal(attempted + skipped, targets.length, 'every advertised target was either called or documented as render-only');
+    assert.ok(attempted > 0, 'the matrix must call at least one tool');
   } finally {
     await project.close();
   }
